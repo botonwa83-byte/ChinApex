@@ -1,0 +1,28 @@
+{
+  "identifier" : "CHINAPEX_SK",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "22.00",
+      "familyShareable" : false,
+      "internalID" : "CHINAPEX_FULL",
+      "localizations" : [
+        {
+          "description" : "解锁登科之路全部关卡与采分殿堂全部透视战例",
+          "displayName" : "完整版永久解锁",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "com.chinapex.app.full_unlock",
+      "referenceName" : "完整版永久解锁",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
