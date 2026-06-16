@@ -40,6 +40,12 @@ struct MainTabView: View {
     @State private var demoImageryDetail = ProcessInfo.processInfo.arguments.contains("-demoImageryDetail")
     @State private var demoWordPolish = ProcessInfo.processInfo.arguments.contains("-demoWordPolish")
     @State private var demoScene = ProcessInfo.processInfo.arguments.contains("-demoScene")
+    @State private var demoFeihua = ProcessInfo.processInfo.arguments.contains("-demoFeihua")
+    @State private var demoRhetoric = ProcessInfo.processInfo.arguments.contains("-demoRhetoric")
+    @State private var demoSeed = ProcessInfo.processInfo.arguments.contains("-demoSeed")
+    @State private var demoClassical = ProcessInfo.processInfo.arguments.contains("-demoClassical")
+    @State private var demoCouplet = ProcessInfo.processInfo.arguments.contains("-demoCouplet")
+    @State private var demoIdiom = ProcessInfo.processInfo.arguments.contains("-demoIdiom")
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -73,6 +79,24 @@ struct MainTabView: View {
         }
         .fullScreenCover(isPresented: $demoScene) {
             if let s = SceneStoryData.all.first { NavigationStack { PoemSceneReaderView(scene: s) } }
+        }
+        .fullScreenCover(isPresented: $demoFeihua) {
+            if let t = FeihuaData.topics.first { NavigationStack { FeihuaBattleView(topic: t) } }
+        }
+        .fullScreenCover(isPresented: $demoRhetoric) {
+            if let c = RhetoricData.cards.first { NavigationStack { RhetoricCardView(card: c) } }
+        }
+        .fullScreenCover(isPresented: $demoSeed) {
+            if let s = CreationSeedData.all.first { NavigationStack { CreationSeedDetailView(seed: s) } }
+        }
+        .fullScreenCover(isPresented: $demoClassical) {
+            if let s = ClassicalData.sentences.first { NavigationStack { ClassicalSentenceDecodeView(sentence: s) } }
+        }
+        .fullScreenCover(isPresented: $demoCouplet) {
+            NavigationStack { CoupletView() }
+        }
+        .fullScreenCover(isPresented: $demoIdiom) {
+            if let c = IdiomData.chains.first { NavigationStack { IdiomChainGameView(chain: c) } }
         }
     }
 }
@@ -118,6 +142,9 @@ struct MoreView: View {
                     NavigationLink { CompositionWorkshopView() } label: {
                         Label("作文工坊 · 升格量表", systemImage: "square.and.pencil")
                     }
+                    NavigationLink { CreationSeedListView() } label: {
+                        Label("创作种子 · 仿写续写扩写", systemImage: "leaf")
+                    }
                 }
 
                 Section("我的练习") {
@@ -149,6 +176,9 @@ struct MoreView: View {
                 }
 
                 Section("语文发现") {
+                    NavigationLink { ClassicalDecodeView() } label: {
+                        Label("文言解码 · 实词虚词闯关", systemImage: "character.book.closed")
+                    }
                     NavigationLink { GiantsView() } label: {
                         Label("语文巨人", systemImage: "person.3.fill")
                     }
@@ -167,10 +197,6 @@ struct MoreView: View {
                     }
                 }
 
-                Section("即将上线") {
-                    Label("文言解码 · 实词虚词闯关", systemImage: "character.book.closed")
-                }
-                .foregroundColor(.secondary)
             }
             .navigationTitle("更多")
             .sheet(isPresented: $showPaywall) { PaywallView() }

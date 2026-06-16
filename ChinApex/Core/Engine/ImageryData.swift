@@ -141,6 +141,145 @@ enum ImageryData {
                     ImageryLine(line: "不畏浮云遮望眼，自缘身在最高层", source: "王安石《登飞来峰》", emotion: "高瞻远瞩")
                 ],
                 examNote: "浮云可喻游子漂泊，也常喻奸邪蔽日(忧谗忧国)；王安石则反用作『不畏』。",
-                x: 0.74, y: 0.16)
+                x: 0.74, y: 0.16),
+        Imagery(id: "im_bamboo", symbol: "竹", name: "竹",
+                meanings: ["高洁", "气节", "虚心", "隐逸"],
+                lines: [
+                    ImageryLine(line: "独坐幽篁里，弹琴复长啸", source: "王维《竹里馆》", emotion: "隐逸清幽"),
+                    ImageryLine(line: "咬定青山不放松，立根原在破岩中", source: "郑燮《竹石》", emotion: "坚韧"),
+                    ImageryLine(line: "千磨万击还坚劲，任尔东西南北风", source: "郑燮《竹石》", emotion: "坚贞不屈"),
+                    ImageryLine(line: "宁可食无肉，不可居无竹", source: "苏轼《于潜僧绿筠轩》", emotion: "高雅脱俗")
+                ],
+                examNote: "竹中空有节、经冬不凋，象征虚心、气节、高洁，常用于咏物言志。",
+                x: 0.36, y: 0.80),
+        Imagery(id: "im_lotus", symbol: "莲", name: "莲(荷)",
+                meanings: ["高洁", "纯洁", "怜爱(谐音怜)"],
+                lines: [
+                    ImageryLine(line: "出淤泥而不染，濯清涟而不妖", source: "周敦颐《爱莲说》", emotion: "高洁自守"),
+                    ImageryLine(line: "接天莲叶无穷碧，映日荷花别样红", source: "杨万里《晓出净慈寺送林子方》", emotion: "盛景明丽"),
+                    ImageryLine(line: "小荷才露尖尖角，早有蜻蜓立上头", source: "杨万里《小池》", emotion: "初夏生趣"),
+                    ImageryLine(line: "江南可采莲，莲叶何田田", source: "汉乐府《江南》", emotion: "采莲之乐")
+                ],
+                examNote: "莲「出淤泥而不染」，象征高洁；「莲」谐音「怜」，亦可写爱情怜惜。",
+                x: 0.62, y: 0.32),
+        Imagery(id: "im_snow", symbol: "雪", name: "雪",
+                meanings: ["高洁", "壮阔", "酷寒", "纯净"],
+                lines: [
+                    ImageryLine(line: "忽如一夜春风来，千树万树梨花开", source: "岑参《白雪歌送武判官归京》", emotion: "奇丽壮美"),
+                    ImageryLine(line: "孤舟蓑笠翁，独钓寒江雪", source: "柳宗元《江雪》", emotion: "孤高清绝"),
+                    ImageryLine(line: "遥知不是雪，为有暗香来", source: "王安石《梅花》", emotion: "高洁"),
+                    ImageryLine(line: "千里黄云白日曛，北风吹雁雪纷纷", source: "高适《别董大》", emotion: "苍凉送别")
+                ],
+                examNote: "雪多写高洁、壮阔或酷寒；边塞诗以雪写苦寒，咏物诗常以雪喻高洁。",
+                x: 0.28, y: 0.14),
+        Imagery(id: "im_grass", symbol: "草", name: "芳草",
+                meanings: ["离愁绵远", "顽强生命力", "荒凉", "思乡"],
+                lines: [
+                    ImageryLine(line: "离离原上草，一岁一枯荣", source: "白居易《赋得古原草送别》", emotion: "生命力"),
+                    ImageryLine(line: "又送王孙去，萋萋满别情", source: "白居易《赋得古原草送别》", emotion: "离别"),
+                    ImageryLine(line: "晴川历历汉阳树，芳草萋萋鹦鹉洲", source: "崔颢《黄鹤楼》", emotion: "思乡"),
+                    ImageryLine(line: "国破山河在，城春草木深", source: "杜甫《春望》", emotion: "荒凉")
+                ],
+                examNote: "芳草连绵不尽，多喻离愁别绪之绵远；亦写顽强生命力或荒芜之景。",
+                x: 0.40, y: 0.56),
+        Imagery(id: "im_flute", symbol: "笛", name: "笛声(羌笛)",
+                meanings: ["思乡", "离愁", "边塞苦寒"],
+                lines: [
+                    ImageryLine(line: "羌笛何须怨杨柳，春风不度玉门关", source: "王之涣《凉州词》", emotion: "边塞怨别"),
+                    ImageryLine(line: "谁家玉笛暗飞声，散入春风满洛城", source: "李白《春夜洛城闻笛》", emotion: "思乡"),
+                    ImageryLine(line: "此夜曲中闻折柳，何人不起故园情", source: "李白《春夜洛城闻笛》", emotion: "故园情"),
+                    ImageryLine(line: "黄鹤楼中吹玉笛，江城五月落梅花", source: "李白《与史郎中钦听黄鹤楼上吹笛》", emotion: "迁谪之愁")
+                ],
+                examNote: "笛声(尤羌笛)多在夜晚、边塞响起，常勾起思乡离愁；「闻折柳」即闻《折杨柳》曲，寓离别。",
+                x: 0.70, y: 0.78),
+        Imagery(id: "im_ape", symbol: "猿", name: "猿啼",
+                meanings: ["悲愁", "凄厉", "羁旅哀伤"],
+                lines: [
+                    ImageryLine(line: "风急天高猿啸哀，渚清沙白鸟飞回", source: "杜甫《登高》", emotion: "悲凉"),
+                    ImageryLine(line: "巴东三峡巫峡长，猿鸣三声泪沾裳", source: "郦道元《水经注·江水》", emotion: "悲苦"),
+                    ImageryLine(line: "两岸猿声啼不住，轻舟已过万重山", source: "李白《早发白帝城》", emotion: "轻快(反衬)"),
+                    ImageryLine(line: "杜鹃啼血猿哀鸣", source: "白居易《琵琶行》", emotion: "凄厉")
+                ],
+                examNote: "猿啼凄厉，多渲染悲愁哀伤；但李白「猿声啼不住」反衬行舟之轻快，须看语境。",
+                x: 0.22, y: 0.44),
+        Imagery(id: "im_redbean", symbol: "豆", name: "红豆",
+                meanings: ["相思", "爱情", "思念"],
+                lines: [
+                    ImageryLine(line: "红豆生南国，春来发几枝", source: "王维《相思》", emotion: "相思"),
+                    ImageryLine(line: "愿君多采撷，此物最相思", source: "王维《相思》", emotion: "寄托思念"),
+                    ImageryLine(line: "玲珑骰子安红豆，入骨相思知不知", source: "温庭筠《南歌子词》", emotion: "刻骨相思"),
+                    ImageryLine(line: "红豆不堪看，满眼相思泪", source: "牛希济《生查子》", emotion: "相思之泪")
+                ],
+                examNote: "红豆即相思子，是相思与爱情的典型象征，见红豆多写思念。",
+                x: 0.60, y: 0.48),
+        Imagery(id: "im_swallow", symbol: "燕", name: "燕",
+                meanings: ["春景", "爱情双栖", "物是人非", "兴衰"],
+                lines: [
+                    ImageryLine(line: "几处早莺争暖树，谁家新燕啄春泥", source: "白居易《钱塘湖春行》", emotion: "早春生机"),
+                    ImageryLine(line: "旧时王谢堂前燕，飞入寻常百姓家", source: "刘禹锡《乌衣巷》", emotion: "兴衰沧桑"),
+                    ImageryLine(line: "无可奈何花落去，似曾相识燕归来", source: "晏殊《浣溪沙》", emotion: "物是人非"),
+                    ImageryLine(line: "落花人独立，微雨燕双飞", source: "晏几道《临江仙》", emotion: "孤独(以双燕反衬)")
+                ],
+                examNote: "燕双飞多写爱情或反衬孤独；「王谢堂前燕」写朝代兴衰、物是人非。",
+                x: 0.80, y: 0.58),
+        Imagery(id: "im_partridge", symbol: "鸪", name: "鹧鸪",
+                meanings: ["离愁别绪", "羁旅艰难", "思乡", "盛衰之叹"],
+                lines: [
+                    ImageryLine(line: "江晚正愁余，山深闻鹧鸪", source: "辛弃疾《菩萨蛮·书江西造口壁》", emotion: "愁苦"),
+                    ImageryLine(line: "宫女如花满春殿，只今惟有鹧鸪飞", source: "李白《越中览古》", emotion: "盛衰之叹"),
+                    ImageryLine(line: "游子乍闻征袖湿，佳人才唱翠眉低", source: "郑谷《鹧鸪》", emotion: "羁旅思乡"),
+                    ImageryLine(line: "座中亦有江南客，莫向春风唱鹧鸪", source: "郑谷《席上贻歌者》", emotion: "离愁")
+                ],
+                examNote: "鹧鸪啼声似「行不得也哥哥」，多写离愁别绪、羁旅艰难与思乡。",
+                x: 0.32, y: 0.38),
+        Imagery(id: "im_cicada", symbol: "蝉", name: "蝉(寒蝉)",
+                meanings: ["高洁", "悲凉", "离别", "幽愤"],
+                lines: [
+                    ImageryLine(line: "居高声自远，非是藉秋风", source: "虞世南《蝉》", emotion: "高洁自信"),
+                    ImageryLine(line: "本以高难饱，徒劳恨费声", source: "李商隐《蝉》", emotion: "高洁困顿"),
+                    ImageryLine(line: "寒蝉凄切，对长亭晚", source: "柳永《雨霖铃》", emotion: "离别凄凉"),
+                    ImageryLine(line: "西陆蝉声唱，南冠客思深", source: "骆宾王《在狱咏蝉》", emotion: "幽愤思归")
+                ],
+                examNote: "蝉栖高饮露，常喻高洁(虞世南/李商隐)；「寒蝉」则多写悲凉离别(柳永)。",
+                x: 0.56, y: 0.18),
+        Imagery(id: "im_boat", symbol: "舟", name: "孤舟",
+                meanings: ["漂泊", "孤独", "行旅", "归隐自在"],
+                lines: [
+                    ImageryLine(line: "孤舟蓑笠翁，独钓寒江雪", source: "柳宗元《江雪》", emotion: "孤高"),
+                    ImageryLine(line: "仍怜故乡水，万里送行舟", source: "李白《渡荆门送别》", emotion: "思乡"),
+                    ImageryLine(line: "亲朋无一字，老病有孤舟", source: "杜甫《登岳阳楼》", emotion: "漂泊孤苦"),
+                    ImageryLine(line: "春潮带雨晚来急，野渡无人舟自横", source: "韦应物《滁州西涧》", emotion: "闲适自在")
+                ],
+                examNote: "舟多写漂泊行旅与孤独(孤舟)；「舟自横」则写归隐的闲适自在。",
+                x: 0.48, y: 0.50),
+        Imagery(id: "im_anvil", symbol: "砧", name: "捣衣(砧声)",
+                meanings: ["思妇怀远", "游子思乡", "秋夜清冷"],
+                lines: [
+                    ImageryLine(line: "长安一片月，万户捣衣声", source: "李白《子夜吴歌·秋歌》", emotion: "思念征人"),
+                    ImageryLine(line: "玉户帘中卷不去，捣衣砧上拂还来", source: "张若虚《春江花月夜》", emotion: "相思"),
+                    ImageryLine(line: "寒衣处处催刀尺，白帝城高急暮砧", source: "杜甫《秋兴八首》", emotion: "秋思乡愁")
+                ],
+                examNote: "古人秋日捣衣制寒衣寄远，捣衣声(砧声)多写思妇怀远、游子思乡。",
+                x: 0.26, y: 0.68),
+        Imagery(id: "im_pass", symbol: "关", name: "关塞",
+                meanings: ["边塞征戍", "思乡离别", "山河险阻"],
+                lines: [
+                    ImageryLine(line: "秦时明月汉时关，万里长征人未还", source: "王昌龄《出塞》", emotion: "征戍之苦"),
+                    ImageryLine(line: "羌笛何须怨杨柳，春风不度玉门关", source: "王之涣《凉州词》", emotion: "边塞怨别"),
+                    ImageryLine(line: "劝君更尽一杯酒，西出阳关无故人", source: "王维《送元二使安西》", emotion: "送别"),
+                    ImageryLine(line: "雄关漫道真如铁，而今迈步从头越", source: "毛泽东《忆秦娥·娄山关》", emotion: "豪迈")
+                ],
+                examNote: "关(关塞)多写边塞征戍之苦、思乡离别(阳关)，或山河险阻。",
+                x: 0.88, y: 0.32),
+        Imagery(id: "im_candle", symbol: "烛", name: "烛(蜡炬)",
+                meanings: ["相思", "离别", "时光", "清冷寂寥"],
+                lines: [
+                    ImageryLine(line: "春蚕到死丝方尽，蜡炬成灰泪始干", source: "李商隐《无题》", emotion: "相思"),
+                    ImageryLine(line: "何当共剪西窗烛，却话巴山夜雨时", source: "李商隐《夜雨寄北》", emotion: "盼重逢"),
+                    ImageryLine(line: "蜡烛有心还惜别，替人垂泪到天明", source: "杜牧《赠别》", emotion: "离别"),
+                    ImageryLine(line: "银烛秋光冷画屏，轻罗小扇扑流萤", source: "杜牧《秋夕》", emotion: "清冷寂寥")
+                ],
+                examNote: "烛(蜡炬)多写相思、离别(替人垂泪)；「剪烛」表盼重逢夜话。",
+                x: 0.72, y: 0.64)
     ]
 }

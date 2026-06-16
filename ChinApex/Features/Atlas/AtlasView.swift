@@ -17,6 +17,26 @@ struct AtlasView: View {
                                   "\(WordPolishData.all.count) 道一字之师 · 选出最妙的字,看大师推敲")
                     }.buttonStyle(.plain)
 
+                    NavigationLink { FeihuaView() } label: {
+                        atlasCard("die.face.5.fill", .apexMystery, "飞花令",
+                                  "\(FeihuaData.topics.count) 个令字 · 与古人 AI 棋手轮流对句,背诵变对战")
+                    }.buttonStyle(.plain)
+
+                    NavigationLink { CoupletView() } label: {
+                        atlasCard("rectangle.split.2x1.fill", .apexLava, "对对子",
+                                  "\(CoupletData.all.count) 副对联 · 给上联,对出最工整的下联")
+                    }.buttonStyle(.plain)
+
+                    NavigationLink { IdiomChainListView() } label: {
+                        atlasCard("link.circle.fill", .apexStarBlue, "成语接龙",
+                                  "\(IdiomData.allIdioms.count) 个成语 · 尾字接首字,接得越长越好")
+                    }.buttonStyle(.plain)
+
+                    NavigationLink { RhetoricLabView() } label: {
+                        atlasCard("wand.and.rays", .apexEmerald, "修辞魔法实验室",
+                                  "\(RhetoricData.cards.count) 张魔法卡 · 同一句话,看不同修辞如何变美")
+                    }.buttonStyle(.plain)
+
                     NavigationLink { DictationStarView() } label: {
                         atlasCard("sparkles", .apexGold, "默写星图",
                                   "\(DictationData.all.count) 篇情境默写 · 背熟点亮，易错字高亮")

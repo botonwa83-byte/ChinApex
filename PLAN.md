@@ -120,7 +120,7 @@
 - ✅ **P0 骨架**：project.yml(XcodeGen, com.chinapex.app) + 主题(水墨黛青/朱砂) + DesignSystem(复用) + App入口 + 广告页(阅卷人之眼/Top King) + 4 Tab + AppIcon槽。xcodebuild + 单测通过。
 - ✅ **P1 脊梁**：数据模型(Stage/ChineseTopic/ChineseWeapon/ScoringPoint/ChineseProblem/LearningNode) + 登科之路 15 关(MainLineData) + 题库样例(ProblemBank, 客观+主观采分点) + ProgressManager(主观题自评≥60%达标) + ReviewScheduler(复用) + PurchaseManager(¥22 full_unlock, 免费前4关) + 付费墙 + 仪表盘 + 节点详情(学→练→战) + **采分点自评(灵魂)** + 采分殿堂 + 错题本。9 个数据完整性/免费档单测通过。
 - ✅ **P2+ 灵魂模块**：术语模板剧本库 + 默写星图(交互+情境默写自评) + 作文工坊(审题/立意/范文/升格量表) + 语文巨人 + 诗心文胆档案馆 + 智能复习(SM-2) + 学情诊断 + .storekit 配置(挂 scheme)。13 单测全过。
-- ⏳ **后续待办**：文言解码闯关、题库全覆盖(P7)、图标终稿(去alpha)、上线包(docs Pages + ASC 清单)、真机iPad走查。
+- ⏳ **后续待办**：题库全覆盖(P7)、图标终稿(去alpha)、上线包(docs Pages + ASC 清单)、真机iPad走查。(文言解码闯关已于精彩升级阶段完成)
 
 > 构建：`cd chinapex && xcodegen generate && xcodebuild -project ChinApex.xcodeproj -scheme ChinApex -sdk iphonesimulator build`
 
@@ -128,4 +128,31 @@
 
 - ✅ **🌟意象宇宙(旗舰1 · 文心)**：Imagery 模型 + ImageryData(14 意象:月/柳/杜鹃/鸿雁/菊/梅/流水/落花/酒/夕阳/梧桐/松/长亭/浮云,共 50+ 句准确名句) + ImageryManager(点亮记录) + ImageryUniverseView(夜空星图,可点星) + ImageryDetailView(情感谱系+名句串珠+钩回考点) + 接入图鉴 Tab。新增 testImageryIntegrity,共 14 单测全过,构建绿。已模拟器截图验证。
 - ✅ **🌟炼字工坊(旗舰3)**：WordPolish 模型 + WordPolishData(10 道炼字:绿/闹/弄/一枝/垂/溅/潜/敲/空/圆,出处与推敲典故准确) + WordPolishManager(炼成记录) + WordPolishView(选字→揭晓妙处+大师推敲) + 接入图鉴。15 单测全过,截图验证。
-- ⏳ 下一步：🌟诗境穿越 → 飞花令 → 修辞实验室(见 精彩升级计划.md)。
+- ✅ **🌟诗境·穿越(旗舰2)**：SceneStory/SceneBeat 模型 + SceneStoryData(3 篇标杆:登高/声声慢/将进酒,旁白+诗句+轻点评准确) + SceneStoryManager(游历记录) + PoemSceneListView/ReaderView(沉浸夜色,逐段揭示,篇末「诗心」+钩回考点) + 接入「更多·灵魂」+ -demoScene。testSceneStoryIntegrity。
+- ✅ **🌟飞花令(旗舰4)**：Feihua 模型(令字+名句库) + FeihuaData(6 令字 月/花/风/春/江/山 × 10 句,共 60 句准确名句,出处通行) + FeihuaManager(每令字最佳连胜+通关记录) + FeihuaView(令字网格) + FeihuaBattleView(与古人AI棋手轮流对句:4选1选含令字句→AI应句→清空全库即胜) + 接入图鉴 + -demoFeihua。新增 testFeihuaIntegrity(校验每句真含令字+干扰项充足),共 17 单测全过,截图验证。
+- ✅ **🌟修辞魔法实验室(旗舰5)**：Rhetoric 模型(魔法卡=朴素原意+若干修辞变形) + RhetoricData(10 张卡,24 条变形,覆盖比喻/拟人/夸张/排比/对偶/反问/通感/反复,原创范例对接赏析语用) + RhetoricManager(全揭晓=配制完成) + RhetoricLabView(卡列表) + RhetoricCardView(实验台:每条变形先「猜修辞」3 选 1 → 揭晓手法+效果) + 接入图鉴 + -demoRhetoric。新增 testRhetoricIntegrity,共 18 单测全过,截图验证。
+- ✅ **✨创作种子(辅助)**：CreationSeed 模型 + CreationSeedData(9 张:仿写/续写/扩写各 3,AI 预置范例与点评对接作文语言/记叙/议论得分点) + CreationSeedManager(看范例=已播种) + CreationSeedListView/DetailView(写作台:材料+写前提示+试写草稿 TextEditor→看精彩范例+点评) + 接入「更多·灵魂」(作文工坊旁) + -demoSeed。新增 testCreationSeedIntegrity(覆盖三类+字段完整),共 19 单测全过,截图验证。
+
+> 🎉 **「精彩升级计划」全部模块完成**：5 旗舰(意象宇宙/诗境穿越/炼字工坊/飞花令/修辞实验室) + 创作种子辅助。
+
+- ✅ **内容大扩充(覆盖更多知识点)**：
+  - 意象宇宙 14→**22 意象**(+竹/莲/雪/芳草/笛/猿/红豆/燕，各 4 句准确名句)；
+  - 炼字工坊 10→**20 道**(+见/惊/卷/瘦/度/生/送/咽/重/拥，出处典故准确)；
+  - 诗境穿越 3→**5 篇标杆**(+念奴娇·赤壁怀古、琵琶行，补齐计划标杆)；
+  - 飞花令 6→**10 令字 / 100 句**(+酒/夜/雨/柳，逐句校验含令字、跨令字无重复)；
+  - 修辞实验室 10→**16 卡**(新增 引用/设问/借代/对比 等手法)；
+  - 创作种子 9→**15 张**(仿写/续写/扩写各 5)。
+  - 19 单测全过(各 Integrity 校验自动覆盖新数据)，构建绿，意象星图截图验证 22 星无重叠。
+- ✅ **文言解码(原二期灵魂模块，落地)**：Classical 模型(ClassicalWord 闪卡 + ClassicalSentence 对译) + ClassicalData(高考 **18 虚词全 + 8 高频实词一词多义**，义项例句出处准确；**6 句对译解谜**，覆盖状语后置/定语后置/宾语前置/判断句/互文/名作动) + ClassicalManager(掌握/破解记录) + ClassicalDecodeView(中心页) + 闪卡网格/详情(标记掌握) + 对译逐字解谜(点词揭义→揭晓翻译+采分点) + 接入「更多·语文发现」(替换原『即将上线』占位) + -demoClassical。新增 testClassicalIntegrity(校验 18 虚词齐备 + 数据完整)，共 **20 单测全过**，构建绿，逐字解谜截图验证。
+- ✅ **对对子(旗舰4 的另一半)**：Couplet 模型 + CoupletData(**13 副对联**，下联均为真实诗句/名联，出处准确；干扰项为对仗或意境不合者) + CoupletManager(对成记录) + CoupletView(给上联→4 选 1 对下联→揭晓点评：词性/结构/意境) + 接入图鉴 + -demoCouplet。新增 testCoupletIntegrity(干扰项不含正确下联、无重复)，共 **21 单测全过**，构建绿，截图验证。
+- ✅ **成语接龙(游戏化积累)**：Idiom 模型(成语+释义 / IdiomChain 合法接龙链) + IdiomData(**4 条链 24 成语**,均带准确释义,单测校验「首字==前一尾字」) + IdiomManager(每链最佳环数+通关) + IdiomChainListView/GameView(选链→逐环 4 选 1 接龙,首字相符者正确,接到底即通关) + 接入图鉴 + -demoIdiom。新增 testIdiomIntegrity(校验接龙合法性+四字+释义+干扰项充足)，共 **22 单测全过**，构建绿，截图验证。
+- ✅ **诗境穿越扩至 8 篇**：+《雨霖铃》(柳永,婉约送别·虚实结合)、《永遇乐·京口北固亭怀古》(辛弃疾,豪放怀古·连用典故)、《茅屋为秋风所破歌》(杜甫,忧国忧民·推己及人)。旁白+诗句+轻点评准确,钩回各自考点。构建绿,22 单测全过。
+- ✅ **再充实(覆盖更多知识点)**：
+  - 文言实词 8→**24**(+爱/被/本/鄙/病/除/辞/当/负/归/国/间/举/亡/王/望，每词 2-4 义项,例句出处准确,含通假/活用/意动/读音兼义难点)；文言字总计 **18 虚词 + 24 实词 = 42**；
+  - 成语接龙 4→**6 链 / 36 成语**(+名列前茅链、守株待兔链)。
+  - 单测自动校验全部新数据(接龙合法性 / 四字 / 实词字段)，22 单测全过，构建绿。
+- ✅ **再充实 II**：
+  - 意象宇宙 22→**28**(+鹧鸪/蝉/舟/砧/关/烛，各 3-4 句准确名句；星图截图验证 28 星)；
+  - 文言实词 24→**36**(+安/复/固/过/患/疾/及/假/就/堪/克/怜)，文言字总计 **18 虚词 + 36 实词 = 54**。
+  - 22 单测全过(testImageryIntegrity / testClassicalIntegrity 自动覆盖)，构建绿。
+- ⏳ 可选扩充:文言实词继续扩至 120;成语接龙加更多链;诗境穿越续做更多名篇;炼字/修辞再扩。
