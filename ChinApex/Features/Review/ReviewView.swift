@@ -44,6 +44,7 @@ struct DiagnosisView: View {
     @ObservedObject private var progress = ProgressManager.shared
 
     private var diags: [ProgressManager.NodeDiagnosis] { progress.diagnosis() }
+    private var weakKnowledge: [ProgressManager.KnowledgeDiagnosis] { progress.weakKnowledge() }
 
     var body: some View {
         Group {
@@ -54,6 +55,14 @@ struct DiagnosisView: View {
             } else {
                 ScrollView {
                     VStack(spacing: Spacing.md) {
+                        if !weakKnowledge.isEmpty {
+                            VStack(alignment: .leading, spacing: Spacing.sm) {
+                                SectionHeader(title: "薄弱知识点", systemImage: "scope", accent: .apexLava)
+                                ForEach(weakKnowledge) { k in knowledgeRow(k) }
+                            }
+                            .cardSurface(padding: Spacing.lg)
+                        }
+                        SectionHeader(title: "主线板块", systemImage: "chart.bar", accent: .apexStarBlue)
                         ForEach(diags) { d in diagRow(d) }
                     }
                     .padding(Spacing.xl)
@@ -64,6 +73,21 @@ struct DiagnosisView: View {
         }
         .navigationTitle("学情诊断")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func knowledgeRow(_ k: ProgressManager.KnowledgeDiagnosis) -> some View {
+        HStack(spacing: Spacing.sm) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(k.tag).font(.subheadline.weight(.semibold))
+                Text("已练 \(k.attempted) 次 · 答对 \(k.correct)")
+                    .font(.caption2).foregroundColor(.secondary)
+            }
+            Spacer()
+            Text("\(Int(k.accuracy * 100))%")
+                .font(.caption.bold().monospacedDigit())
+                .foregroundColor(k.accuracy >= 0.6 ? .apexEmerald : .apexDanger)
+        }
+        .padding(.vertical, 4)
     }
 
     private func diagRow(_ d: ProgressManager.NodeDiagnosis) -> some View {

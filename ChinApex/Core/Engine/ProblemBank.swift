@@ -23,7 +23,10 @@ enum ProblemBank {
                        weapon: weapon, insight: insight)
     }
 
-    static let all: [ChineseProblem] = junior + readingInfo + literary + classical + poetry + dictation + language
+    static let all: [ChineseProblem] = junior + charSound + charShape + idiomUse
+        + readingInfo + infoReadingExtra + literary + literaryExtra
+        + classical + classicalExtra + poetry + poetryExtra + dictation
+        + language + languageExtra + composition + comprehensiveExtra
 
     // MARK: 初中 · 字音字形成语
     static let junior: [ChineseProblem] = [
@@ -135,30 +138,25 @@ enum ProblemBank {
     ]
 
     // MARK: 名篇默写（情境默写，按主观采分点：一句一点，一字不错）
-    static let dictation: [ChineseProblem] = [
-        dictItem("dc_001", "《劝学》中，荀子用『_____，_____』强调借助外物的重要性。",
-                 ["假舆马者，非利足也", "而致千里"]),
-        dictItem("dc_002", "《出师表》中诸葛亮自述身份的句子是『_____，_____』。",
-                 ["臣本布衣", "躬耕于南阳"]),
-        dictItem("dc_003", "《登高》中道出诗人漂泊与多病的名句是『_____，_____』。",
-                 ["万里悲秋常作客", "百年多病独登台"])
-    ]
+    // 直接由「默写星图」64 篇数据(DictationData)生成，确保题型场与图鉴两处一致、全覆盖。
+    static let dictation: [ChineseProblem] = DictationData.all.map { dictItem($0) }
 
-    private static func dictItem(_ id: String, _ situation: String, _ lines: [String]) -> ChineseProblem {
-        let pts = lines.enumerated().map { idx, line in
-            ScoringPoint(id: "\(id)_p\(idx+1)", points: 1.0, keyword: line,
+    private static func dictItem(_ e: DictationEntry) -> ChineseProblem {
+        let pts = e.lines.enumerated().map { idx, line in
+            ScoringPoint(id: "dct_\(e.id)_p\(idx+1)", points: 1.0, keyword: line,
                          hint: "是否一字不差写出：\(line)")
         }
+        let trickyNote = e.tricky.isEmpty ? "" : "易错字：\(e.tricky.joined(separator: "、"))。"
         return ChineseProblem(
-            id: id, stage: .senior, topic: .dictation, kind: .subjective,
-            content: situation,
-            explanation: "情境默写一字不错，注意易错字。",
+            id: "dct_\(e.id)", stage: .senior, topic: .dictation, kind: .subjective,
+            content: "\(e.source) \(e.situation)",
+            explanation: "情境默写一字不错。\(trickyNote)",
             nodeId: "n_dictation", weapon: .dictationAssoc,
             insight: ScoringInsight(
-                referenceAnswer: lines.joined(separator: "，"),
+                referenceAnswer: e.lines.joined(separator: "，"),
                 scoringPoints: pts,
                 template: "默写：由情境锁名句，逐字书写，警惕易错字",
-                graderNote: "默写有错别字该空不得分；漏字、多字同样扣。",
+                graderNote: "默写有错别字该空不得分；漏字、多字同样扣。\(trickyNote)",
                 commonTraps: ["写错易错字", "情境对应错句"]))
     }
 
@@ -178,5 +176,125 @@ enum ProblemBank {
             ["话题不一致，主语跳脱", "前后照应、话题连贯、句式协调",
              "时间顺序颠倒", "指代不明"], 1,
             "补写/衔接看『话题一致、前后照应、句式协调』。保持陈述对象一致是关键。")
+    ]
+
+    // MARK: 作文 · 主线训练题（审题/结构素材/语言升格）
+    // 这些题负责让作文三关在主线可练；作文工坊仍承载完整材料、素材库与升格卡。
+    static let composition: [ChineseProblem] = [
+        obj("cmp_t01", .senior, .composition, node: "n_comp_topic", weapon: .promptKeyword,
+            "材料「工具延伸了人，也可能反向塑造人」的最佳立意是",
+            ["科技发展让生活更方便", "善用工具拓展能力，同时警惕被工具异化",
+             "工具越先进越好", "人类终将被工具取代"], 1,
+            "材料的核心是「人与工具」的双向关系，必须兼顾延伸能力与反向塑造，落到人的主体性。"),
+        subj("cmp_t02", .senior, .composition, node: "n_comp_topic", weapon: .promptKeyword,
+             "材料：「风可以吹灭蜡烛，也可以助燃篝火。」请提炼一个精准立意。（3 分）",
+             "审题先解比喻，再提炼关系，不要只喊「要坚强」。",
+             ScoringInsight(
+                referenceAnswer: "外部环境/逆境本身并不决定结果，内在力量的强弱才决定一个人被困难压倒，还是借挑战成长。",
+                scoringPoints: [
+                    ScoringPoint(id: "cmp_t02_p1", points: 1.0, keyword: "风=外部环境/逆境/挑战", hint: "是否解释「风」的比喻义"),
+                    ScoringPoint(id: "cmp_t02_p2", points: 1.0, keyword: "蜡烛/篝火=内在力量强弱", hint: "是否解释两类主体的差异"),
+                    ScoringPoint(id: "cmp_t02_p3", points: 1.0, keyword: "关系立意", hint: "是否提炼出「内在强大可化挑战为助力」")
+                ],
+                template: "比喻材料：解喻体 → 找关系 → 提炼价值判断",
+                graderNote: "只写「逆境使人成长」还不够，必须答出同一阵风对不同主体产生不同结果。",
+                commonTraps: ["只解释材料不立意", "脱离比喻空谈坚强"])),
+        obj("cmp_t03", .senior, .composition, node: "n_comp_topic", weapon: .promptKeyword,
+            "话题「快与慢」最稳妥的审题方向是",
+            ["只批判快节奏生活", "只赞美慢生活", "快以应世，慢以养心，该快则快、该慢则慢", "快慢都无所谓"], 2,
+            "关系型作文忌单打一。高分立意要看到两者各自价值，并指出如何统一。"),
+        obj("cmp_t04", .senior, .composition, node: "n_comp_topic", weapon: .promptKeyword,
+            "材料「一花独放不是春，百花齐放春满园」最适合论证",
+            ["个人英雄主义", "多元共生、协同发展", "季节变化", "赏花方法"], 1,
+            "先解喻意：「一花/百花」指个体与群体、多元生态，落点是共生共荣。"),
+        subj("cmp_t05", .senior, .composition, node: "n_comp_topic", weapon: .promptKeyword,
+             "话题「传统与创新」请写出一个不偏题的中心论点。（3 分）",
+             "关系型话题要避免只谈保护传统或只谈创新。",
+             ScoringInsight(
+                referenceAnswer: "守正以立根，创新以开路；传统只有在守住精神内核的同时不断更新表达，才能真正活在当下。",
+                scoringPoints: [
+                    ScoringPoint(id: "cmp_t05_p1", points: 1.0, keyword: "守正/传统根基", hint: "是否写到守住传统精神内核"),
+                    ScoringPoint(id: "cmp_t05_p2", points: 1.0, keyword: "创新/更新表达", hint: "是否写到创新表达或现代转化"),
+                    ScoringPoint(id: "cmp_t05_p3", points: 1.0, keyword: "二者统一", hint: "是否点明守正与创新不是对立而是统一")
+                ],
+                template: "关系型论点：A 的价值 + B 的价值 + 二者如何统一",
+                graderNote: "只喊「传承传统文化」缺少创新维度；只谈创新也会丢掉题目另一半。",
+                commonTraps: ["只谈一面", "概念边界不清"])),
+
+        obj("cmp_s01", .senior, .composition, node: "n_comp_struct", weapon: .upgradeRubric,
+            "下列分论点最适合作为议论文段首句的一项是",
+            ["坚持很重要，大家都要坚持", "坚守，是面对诱惑时的不动如山",
+             "我觉得坚守真的挺好的", "坚守这个东西不好说"], 1,
+            "分论点要短、准、有判断力。B 用「概念+内涵」表达，便于展开论证。"),
+        obj("cmp_s02", .senior, .composition, node: "n_comp_struct", weapon: .upgradeRubric,
+            "论点「理想要落到实干」最合适的素材是",
+            ["苏轼悼亡妻", "袁隆平多年躬耕稻田追逐禾下乘凉梦",
+             "李白望月思乡", "王维山水田园诗风"], 1,
+            "素材必须服务论点。「梦想+长期实践」最贴合「理想落到实干」。"),
+        subj("cmp_s03", .senior, .composition, node: "n_comp_struct", weapon: .upgradeRubric,
+             "请为论点「个人价值在于融入时代」设计三个分论点。（6 分）",
+             "分论点要并列或递进，句式尽量统一。",
+             ScoringInsight(
+                referenceAnswer: "①小我融入大我，平凡也能不凡；②时代成就个人，个人也在定义时代；③与时代同频，方能行稳致远。",
+                scoringPoints: [
+                    ScoringPoint(id: "cmp_s03_p1", points: 2.0, keyword: "小我/大我", hint: "是否写到个人与国家/时代的关系"),
+                    ScoringPoint(id: "cmp_s03_p2", points: 2.0, keyword: "时代成就/个人贡献", hint: "是否写到时代与个人的双向成就"),
+                    ScoringPoint(id: "cmp_s03_p3", points: 2.0, keyword: "句式统一/可展开", hint: "三个分论点是否清晰、可展开、结构协调")
+                ],
+                template: "分论点：短判断句 + 并列/递进 + 句式协调",
+                graderNote: "分论点不是口号，必须能支撑后文一段论证。",
+                commonTraps: ["三点重复", "只有口号没有角度"])),
+        obj("cmp_s04", .senior, .composition, node: "n_comp_struct", weapon: .promptKeyword,
+            "下列论据使用最规范的一项是",
+            ["苏轼很厉害，所以我们要豁达", "苏轼被贬黄州仍写下旷达词章，可见逆境能磨砺心性",
+             "苏轼是唐宋八大家之一", "我很喜欢苏轼"], 1,
+            "叙例要扣题，析例要回扣论点。B 既有事例又有分析。"),
+        obj("cmp_s05", .senior, .composition, node: "n_comp_struct", weapon: .upgradeRubric,
+            "议论文主体段最稳的基本结构是",
+            ["观点句 → 事例 → 分析回扣 → 小结", "事例 → 事例 → 事例 → 结束",
+             "抒情 → 口号 → 抒情", "想到哪里写到哪里"], 0,
+            "高考作文主体段要让阅卷人一眼看到观点与论证链条，A 最稳。"),
+
+        obj("cmp_u01", .senior, .composition, node: "n_comp_upgrade", weapon: .upgradeRubric,
+            "把「理想很重要」升格，最好的一项是",
+            ["理想真的特别重要", "理想，是黑夜里的灯，是远航时的帆",
+             "理想就是理想", "理想这个词大家都知道"], 1,
+            "B 用比喻和整句让抽象概念可感，语言更有文采。"),
+        obj("cmp_u02", .senior, .composition, node: "n_comp_upgrade", weapon: .upgradeRubric,
+            "把「传统文化需要传承」升格，最好的一项是",
+            ["传统文化非常需要我们去传承", "当甲骨文遇见二维码，古老文明正以新姿态活在当下",
+             "传统文化就是以前的文化", "我们要好好保护传统文化"], 1,
+            "B 用古今意象碰撞呈现「传承+创新」，比口号更鲜活。"),
+        subj("cmp_u03", .senior, .composition, node: "n_comp_upgrade", weapon: .upgradeRubric,
+             "请把句子「坚持能让人成功」升格为有文采的观点句，并说明升格理由。（4 分）",
+             "语言升格要保留原意，同时让表达更凝练、更有画面。",
+             ScoringInsight(
+                referenceAnswer: "示例：坚持，是在漫长暗夜里仍不熄灭的一束光。理由：用比喻化抽象为具体，突出坚持的方向感与支撑力。",
+                scoringPoints: [
+                    ScoringPoint(id: "cmp_u03_p1", points: 1.5, keyword: "保留坚持促成成功/前行", hint: "升格句是否保留原句核心意思"),
+                    ScoringPoint(id: "cmp_u03_p2", points: 1.5, keyword: "比喻/整句/画面感", hint: "是否使用比喻、整句或有画面感的表达"),
+                    ScoringPoint(id: "cmp_u03_p3", points: 1.0, keyword: "说明升格理由", hint: "是否解释为什么更好")
+                ],
+                template: "语言升格：保原意 → 加画面/修辞 → 说明效果",
+                graderNote: "升格不是堆华丽词，先要准确，再追求文采。",
+                commonTraps: ["原意跑偏", "只华丽不清楚"])),
+        obj("cmp_u04", .senior, .composition, node: "n_comp_upgrade", weapon: .upgradeRubric,
+            "下列结尾最有回扣和升华意识的一项是",
+            ["所以我们要努力，加油", "愿我们在时代风浪中守住本心，也把微光投向更远的人间",
+             "我的作文写完了", "总之这件事很重要"], 1,
+            "结尾要回扣中心并适度升华。B 兼具画面、价值与余味。"),
+        subj("cmp_u05", .senior, .composition, node: "n_comp_upgrade", weapon: .upgradeRubric,
+             "请把「我们要保护环境」升格为更有思辨性的论点。（3 分）",
+             "避免空喊环保口号，要写出人与自然、发展与生态的关系。",
+             ScoringInsight(
+                referenceAnswer: "生态与发展并非对立；守护绿水青山，本身就是创造可持续的金山银山。",
+                scoringPoints: [
+                    ScoringPoint(id: "cmp_u05_p1", points: 1.0, keyword: "生态/环境保护", hint: "是否保留环保核心"),
+                    ScoringPoint(id: "cmp_u05_p2", points: 1.0, keyword: "发展/可持续", hint: "是否写到发展或可持续价值"),
+                    ScoringPoint(id: "cmp_u05_p3", points: 1.0, keyword: "关系/思辨", hint: "是否点明生态与发展并非简单对立")
+                ],
+                template: "思辨升格：口号 → 关系判断 → 价值落点",
+                graderNote: "高分表达要从「该不该」推进到「二者是什么关系」。",
+                commonTraps: ["只喊口号", "没有关系判断"]))
     ]
 }

@@ -2,30 +2,99 @@ import SwiftUI
 
 // MARK: - 默写星图（情境默写，背熟点亮）
 
+enum DictationStarGroup: String, CaseIterable, Identifiable {
+    case all = "全部"
+    case senior = "高中"
+    case juniorClassical = "初中文言"
+    case juniorPoetry = "初中诗词"
+
+    var id: String { rawValue }
+
+    var title: String { rawValue }
+
+    var subtitle: String {
+        switch self {
+        case .all: return "高考/中考名篇总览"
+        case .senior: return "高考高频篇目"
+        case .juniorClassical: return "文言文基础篇"
+        case .juniorPoetry: return "诗词曲送分篇"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .all: return "sparkles"
+        case .senior: return "graduationcap.fill"
+        case .juniorClassical: return "character.book.closed.fill"
+        case .juniorPoetry: return "music.note.list"
+        }
+    }
+
+    var entries: [DictationEntry] {
+        switch self {
+        case .all: return DictationData.all
+        case .senior: return DictationData.senior
+        case .juniorClassical: return DictationData.juniorClassical
+        case .juniorPoetry: return DictationData.juniorPoetry
+        }
+    }
+}
+
 struct DictationStarView: View {
     @ObservedObject private var progress = ProgressManager.shared
+    @State private var group: DictationStarGroup = .all
+    @State private var query = ""
 
-    private let columns = [GridItem(.flexible(), spacing: Spacing.md),
-                           GridItem(.flexible(), spacing: Spacing.md)]
+    private let columns = [GridItem(.adaptive(minimum: 156), spacing: Spacing.md)]
 
     private var litCount: Int {
         DictationData.all.filter { progress.stats(for: $0.id).everCorrect }.count
     }
 
+    private var filteredEntries: [DictationEntry] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return group.entries }
+        return group.entries.filter { entry in
+            entry.source.localizedCaseInsensitiveContains(trimmed)
+            || entry.situation.localizedCaseInsensitiveContains(trimmed)
+            || entry.lines.joined().localizedCaseInsensitiveContains(trimmed)
+            || entry.tricky.joined().localizedCaseInsensitiveContains(trimmed)
+        }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.md) {
-                HStack {
-                    Text("已点亮 \(litCount) / \(DictationData.all.count)")
-                        .font(.subheadline.bold()).foregroundColor(.apexGold)
-                    Spacer()
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                overviewCard
+
+                Picker("", selection: $group) {
+                    ForEach(DictationStarGroup.allCases) { g in
+                        Text(g.title).tag(g)
+                    }
                 }
+                .pickerStyle(.segmented)
+
+                TextField("搜篇目、情境、名句、易错字", text: $query)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .padding(Spacing.md)
+                    .background(Color.apexCardSurface)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
+
+                SectionHeader(title: "\(group.title) · \(filteredEntries.count) 题",
+                              systemImage: group.icon,
+                              accent: .apexGold)
+
                 LazyVGrid(columns: columns, spacing: Spacing.md) {
-                    ForEach(DictationData.all) { entry in
+                    ForEach(filteredEntries) { entry in
                         NavigationLink { DictationSessionView(entry: entry) } label: {
                             starCard(entry)
                         }.buttonStyle(.plain)
                     }
+                }
+
+                if filteredEntries.isEmpty {
+                    emptySearchCard
                 }
             }
             .padding(Spacing.xl)
@@ -36,15 +105,97 @@ struct DictationStarView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    private var emptySearchCard: some View {
+        VStack(spacing: Spacing.sm) {
+            Image(systemName: "magnifyingglass")
+                .font(.title2)
+                .foregroundColor(.secondary)
+            Text("没有匹配的默写条目")
+                .font(.headline)
+            Text("换一个篇目、名句或易错字再搜。")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .cardSurface()
+    }
+
+    private var overviewCard: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            HStack(alignment: .top, spacing: Spacing.md) {
+                Image(systemName: "sparkles")
+                    .font(.title2)
+                    .foregroundColor(.apexGold)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("已点亮 \(litCount) / \(DictationData.all.count)")
+                        .font(AppFont.cardTitle)
+                        .foregroundColor(.primary)
+                    Text("按篇目分组查缺补漏；先看情境，再逐字盯易错字。")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
+            }
+
+            HStack(spacing: Spacing.sm) {
+                ForEach(DictationStarGroup.allCases.filter { $0 != .all }) { g in
+                    progressPill(g)
+                }
+            }
+        }
+        .cardSurface()
+    }
+
+    private func progressPill(_ g: DictationStarGroup) -> some View {
+        let total = g.entries.count
+        let lit = g.entries.filter { progress.stats(for: $0.id).everCorrect }.count
+        return VStack(alignment: .leading, spacing: 4) {
+            Label(g.title, systemImage: g.icon)
+                .font(AppFont.chip)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text("\(lit)/\(total)")
+                .font(.subheadline.bold())
+                .foregroundColor(.apexGold)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.sm)
+        .background(Color.apexGold.opacity(0.10))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.chip))
+    }
+
     private func starCard(_ entry: DictationEntry) -> some View {
         let lit = progress.stats(for: entry.id).everCorrect
         return VStack(alignment: .leading, spacing: Spacing.sm) {
-            Image(systemName: lit ? "star.fill" : "star")
-                .font(.title2).foregroundColor(lit ? .apexGold : .secondary)
-            Text(entry.source).font(AppFont.cardTitle).foregroundColor(.primary)
+            HStack(alignment: .top, spacing: Spacing.sm) {
+                Image(systemName: lit ? "star.fill" : "star")
+                    .font(.title2).foregroundColor(lit ? .apexGold : .secondary)
+                Spacer()
+                if !entry.tricky.isEmpty {
+                    Text("\(entry.tricky.count) 易错")
+                        .font(AppFont.chip)
+                        .foregroundColor(.apexDanger)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(Color.apexDanger.opacity(0.10))
+                        .clipShape(RoundedRectangle(cornerRadius: Radius.chip))
+                }
+            }
+            Text(entry.source)
+                .font(AppFont.cardTitle)
+                .foregroundColor(.primary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
             Text(entry.situation).font(.caption2).foregroundColor(.secondary).lineLimit(2)
+            Text(entry.lines.joined(separator: " / "))
+                .font(.caption2)
+                .foregroundColor(.apexGold)
+                .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 142, alignment: .topLeading)
         .cardSurface(padding: Spacing.lg)
     }
 }

@@ -9,6 +9,42 @@ struct CompositionWorkshopView: View {
                 Text("先自己审题立意，再对照参考角度与升格量表找差距。")
                     .font(.subheadline).foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
+
+                // 升格训练入口（拆零件练：别练整篇，练可练的点）
+                NavigationLink { UpgradeTrainingView() } label: {
+                    HStack(spacing: Spacing.md) {
+                        Image(systemName: "arrow.up.forward.square.fill")
+                            .font(.title2).foregroundColor(.apexLava)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("升格训练 · 拆零件练").font(AppFont.cardTitle)
+                            Text("审题/开头/分论点/论据/结尾/语言，共 \(CompositionUpgradeData.all.count) 张前后对照卡")
+                                .font(.caption).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                    }
+                    .cardSurface(padding: Spacing.lg)
+                    .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(Color.apexLava.opacity(0.4), lineWidth: 1))
+                }.buttonStyle(.plain)
+
+                // 精选素材 + 范文骨架入口
+                NavigationLink { EssayMaterialView() } label: {
+                    HStack(spacing: Spacing.md) {
+                        Image(systemName: "tray.full.fill")
+                            .font(.title2).foregroundColor(.apexEmerald)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("精选素材 · 范文骨架").font(AppFont.cardTitle)
+                            Text("\(EssayMaterialData.figures.count) 个人物×多侧面贴标签用 + 判断句骨架")
+                                .font(.caption).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                    }
+                    .cardSurface(padding: Spacing.lg)
+                    .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(Color.apexEmerald.opacity(0.4), lineWidth: 1))
+                }.buttonStyle(.plain)
+
+                SectionHeader(title: "审题立意 · 范文 · 量表", systemImage: "doc.text", accent: .stageSenior)
                 ForEach(CompositionData.all) { p in
                     NavigationLink { CompositionDetailView(prompt: p) } label: { promptCard(p) }
                         .buttonStyle(.plain)
@@ -32,6 +68,146 @@ struct CompositionWorkshopView: View {
                 Text("审题立意 · 范文 · 升格量表").font(.caption).foregroundColor(.secondary)
                 Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+    }
+}
+
+// MARK: - 升格训练（拆零件：before → after 前后对照卡）
+
+struct UpgradeTrainingView: View {
+    @State private var selectedPart = CompositionUpgradeData.parts.first ?? "审题立意"
+    @State private var query = ""
+
+    private var cards: [UpgradeCard] { CompositionUpgradeData.cards(in: selectedPart) }
+    private var filteredCards: [UpgradeCard] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return cards }
+        return cards.filter { card in
+            card.scenario.localizedCaseInsensitiveContains(trimmed)
+            || card.before.localizedCaseInsensitiveContains(trimmed)
+            || card.after.localizedCaseInsensitiveContains(trimmed)
+            || card.why.localizedCaseInsensitiveContains(trimmed)
+            || card.pattern.localizedCaseInsensitiveContains(trimmed)
+        }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                upgradeSummary
+
+                // 零件选择
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: Spacing.sm) {
+                        ForEach(CompositionUpgradeData.parts, id: \.self) { part in
+                            let on = part == selectedPart
+                            Button { selectedPart = part } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(part)
+                                        .font(.subheadline.weight(on ? .bold : .regular))
+                                    Text("\(CompositionUpgradeData.cards(in: part).count) 张")
+                                        .font(AppFont.chip)
+                                }
+                                .foregroundColor(on ? .white : .primary)
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .background(on ? Color.apexLava : Color.apexCardSurface)
+                                .clipShape(RoundedRectangle(cornerRadius: Radius.chip))
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                }
+
+                TextField("搜主题、病文、升格句、可套句式", text: $query)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .padding(Spacing.md)
+                    .background(Color.apexCardSurface)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
+
+                SectionHeader(title: "\(selectedPart) · \(filteredCards.count) / \(cards.count) 张",
+                              systemImage: "arrow.up.forward.square.fill",
+                              accent: .apexLava)
+
+                if filteredCards.isEmpty {
+                    emptyUpgradeSearchCard
+                } else {
+                    ForEach(filteredCards) { card in upgradeCard(card) }
+                }
+            }
+            .padding(Spacing.xl)
+            .readableWidth()
+        }
+        .background(Color.apexBackground.ignoresSafeArea())
+        .navigationTitle("升格训练")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var upgradeSummary: some View {
+        HStack(spacing: Spacing.md) {
+            summaryStat("\(CompositionUpgradeData.all.count)", "升格卡", .apexLava)
+            summaryStat("\(CompositionUpgradeData.parts.count)", "零件", .apexEmerald)
+            summaryStat("\(cards.count)", selectedPart, .apexGold)
+        }
+        .cardSurface()
+    }
+
+    private func summaryStat(_ value: String, _ label: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(AppFont.bigStat(22))
+                .foregroundColor(color)
+            Text(label)
+                .font(AppFont.chip)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var emptyUpgradeSearchCard: some View {
+        VStack(spacing: Spacing.sm) {
+            Image(systemName: "magnifyingglass")
+                .font(.title2)
+                .foregroundColor(.secondary)
+            Text("没有匹配的升格卡")
+                .font(.headline)
+            Text("换一个主题词、句式或零件再搜。")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .cardSurface()
+    }
+
+    private func upgradeCard(_ c: UpgradeCard) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            if !c.scenario.isEmpty {
+                Text(c.scenario).font(.caption).foregroundColor(.secondary)
+            }
+            // before
+            VStack(alignment: .leading, spacing: 4) {
+                Label("平庸版", systemImage: "xmark.circle.fill")
+                    .font(.caption.bold()).foregroundColor(.apexDanger)
+                Text(c.before).font(.subheadline).foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // after
+            VStack(alignment: .leading, spacing: 4) {
+                Label("升格版", systemImage: "checkmark.seal.fill")
+                    .font(.caption.bold()).foregroundColor(.apexEmerald)
+                Text(c.after).font(.body).foregroundColor(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Divider()
+            Text(c.why).font(.caption).foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Label(c.pattern, systemImage: "wand.and.stars")
+                .font(.caption).foregroundColor(.apexLava)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()

@@ -20,10 +20,13 @@ final class ProgressManager: ObservableObject {
     @Published private(set) var stats: [String: ProblemStats] = [:]
     @Published private(set) var viewedBossCases: Set<String> = []
     @Published private(set) var practiceDays: [String] = []
+    /// 错题陷阱归因：problemId -> 陷阱类型 rawValue（良师益友 P4）。
+    @Published private(set) var trapTags: [String: String] = [:]
 
     private let statsKey = "practice_stats_v1"
     private let bossKey = "viewed_boss_cases_v1"
     private let daysKey = "practice_days_v1"
+    private let trapKey = "trap_tags_v1"
 
     private init() { load() }
 
@@ -62,6 +65,26 @@ final class ProgressManager: ObservableObject {
 
     func markBossViewed(_ caseId: String) {
         viewedBossCases.insert(caseId); save()
+    }
+
+    // MARK: 陷阱归因（P4）
+
+    func trap(for problemId: String) -> TrapType? {
+        trapTags[problemId].flatMap { TrapType(rawValue: $0) }
+    }
+
+    func setTrap(_ trap: TrapType?, for problemId: String) {
+        if let t = trap { trapTags[problemId] = t.rawValue } else { trapTags[problemId] = nil }
+        save()
+    }
+
+    /// 高发陷阱榜：按出现次数降序。
+    func trapRanking() -> [(trap: TrapType, count: Int)] {
+        var counts: [TrapType: Int] = [:]
+        for raw in trapTags.values {
+            if let t = TrapType(rawValue: raw) { counts[t, default: 0] += 1 }
+        }
+        return counts.map { ($0.key, $0.value) }.sorted { $0.count > $1.count }
     }
 
     /// 错题本 = 答错过且未达标 ∪ 手动收藏。
@@ -113,6 +136,14 @@ final class ProgressManager: ObservableObject {
         var id: String { node.id }
     }
 
+    struct KnowledgeDiagnosis: Identifiable {
+        let tag: String
+        let attempted: Int
+        let correct: Int
+        var accuracy: Double { attempted == 0 ? 0 : Double(correct) / Double(attempted) }
+        var id: String { tag }
+    }
+
     func diagnosis() -> [NodeDiagnosis] {
         var byNode: [String: (att: Int, cor: Int)] = [:]
         for p in ProblemBank.all {
@@ -130,6 +161,31 @@ final class ProgressManager: ObservableObject {
 
     func weakNodes(limit: Int = 3) -> [NodeDiagnosis] {
         Array(diagnosis().filter { $0.attempted >= 2 }.prefix(limit))
+    }
+
+    func knowledgeDiagnosis() -> [KnowledgeDiagnosis] {
+        var byTag: [String: (att: Int, cor: Int)] = [:]
+        for p in ProblemBank.all {
+            let s = stats(for: p.id)
+            guard s.attempts > 0 else { continue }
+            for tag in p.resolvedKnowledgeTags {
+                var v = byTag[tag] ?? (0, 0)
+                v.att += s.attempts
+                v.cor += s.correct
+                byTag[tag] = v
+            }
+        }
+        return byTag.map { tag, v in
+            KnowledgeDiagnosis(tag: tag, attempted: v.att, correct: v.cor)
+        }
+        .sorted {
+            if abs($0.accuracy - $1.accuracy) > 1e-9 { return $0.accuracy < $1.accuracy }
+            return $0.attempted > $1.attempted
+        }
+    }
+
+    func weakKnowledge(limit: Int = 6) -> [KnowledgeDiagnosis] {
+        Array(knowledgeDiagnosis().filter { $0.attempted >= 2 }.prefix(limit))
     }
 
     var overallAccuracy: Double {
@@ -173,6 +229,7 @@ final class ProgressManager: ObservableObject {
         if let data = try? JSONEncoder().encode(stats) { ud.set(data, forKey: statsKey) }
         ud.set(Array(viewedBossCases), forKey: bossKey)
         ud.set(practiceDays, forKey: daysKey)
+        ud.set(trapTags, forKey: trapKey)
     }
 
     private func load() {
@@ -183,5 +240,6 @@ final class ProgressManager: ObservableObject {
         }
         viewedBossCases = Set(ud.stringArray(forKey: bossKey) ?? [])
         practiceDays = ud.stringArray(forKey: daysKey) ?? []
+        trapTags = (ud.dictionary(forKey: trapKey) as? [String: String]) ?? [:]
     }
 }

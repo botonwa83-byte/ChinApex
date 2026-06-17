@@ -27,6 +27,50 @@ final class DataIntegrityTests: XCTestCase {
         }
     }
 
+    /// 体感丰满度守门：主线不能只当目录，点进每关都要有可练内容。
+    func testMainLineVisiblePracticeCoverage() {
+        for node in MainLineData.nodes {
+            XCTAssertGreaterThanOrEqual(node.problemIds.count, 5,
+                                        "节点 \(node.id) 主线露出题量过少，当前 \(node.problemIds.count)")
+        }
+    }
+
+    /// 首页高频提分入口背后的内容不能退化，否则第一屏会重新显得空。
+    func testHighFrequencyShortcutContentReady() {
+        XCTAssertGreaterThanOrEqual(DictationData.all.count, 64, "默写星图入口应有 64+ 条")
+        XCTAssertGreaterThanOrEqual(ReadingQuestionSetData.all.count, 20, "阅读题组入口应有 20+ 篇")
+        XCTAssertGreaterThanOrEqual(CompositionData.all.count, 30, "作文工坊入口应有 30+ 道材料作文")
+        XCTAssertGreaterThanOrEqual(CompositionUpgradeData.all.count, 80, "作文升格入口应有 80+ 张卡")
+        XCTAssertGreaterThanOrEqual(TermLibraryData.all.count, 10, "术语模板入口应有足量模板")
+    }
+
+    func testDailyPlanCoversHighScoreTopics() {
+        let tasks = DailyPlanManager.shared.tasks
+        let ids = Set(tasks.map(\.id))
+        XCTAssertTrue(ids.contains("dt_reading"), "每日计划应包含阅读任务")
+        XCTAssertTrue(ids.contains("dt_composition"), "每日计划应包含作文任务")
+        XCTAssertTrue(ids.contains("dt_dictation"), "每日计划应包含默写任务")
+        XCTAssertGreaterThanOrEqual(DailyPlanManager.shared.totalMinutes, 30, "每日计划应有足量训练时长")
+        XCTAssertLessThanOrEqual(DailyPlanManager.shared.totalMinutes, 40, "每日计划仍应保持可完成")
+        for task in tasks {
+            XCTAssertFalse(task.problems.isEmpty, "每日任务 \(task.id) 不应为空")
+        }
+    }
+
+    /// 作文三关曾经为空，必须守住审题/结构/升格都有主线训练。
+    func testCompositionMainLineNotEmpty() {
+        let compositionNodes = MainLineData.nodes.filter { $0.topic == .composition }
+        XCTAssertEqual(compositionNodes.count, 3, "作文主线应保持审题、结构、升格三关")
+        for node in compositionNodes {
+            XCTAssertGreaterThanOrEqual(node.problemIds.count, 5,
+                                        "作文节点 \(node.id) 至少应有 5 道训练题")
+            for pid in node.problemIds {
+                let problem = ProblemBank.all.first { $0.id == pid }
+                XCTAssertEqual(problem?.topic, .composition, "作文节点 \(node.id) 不应挂非作文题 \(pid)")
+            }
+        }
+    }
+
     func testProblemNodeRefsValid() {
         let nodeIds = Set(MainLineData.nodes.map(\.id))
         for p in ProblemBank.all {
@@ -55,6 +99,40 @@ final class DataIntegrityTests: XCTestCase {
         }
     }
 
+    /// 个性化诊断守门：每道题都必须能落到细粒度标签，而不是只剩大板块。
+    func testProblemDiagnosticMetadataResolvable() {
+        for p in ProblemBank.all {
+            XCTAssertFalse(p.resolvedKnowledgeTags.isEmpty, "题 \(p.id) 缺知识标签")
+            XCTAssertGreaterThan(p.resolvedEstimatedMinutes, 0, "题 \(p.id) 预计用时应 > 0")
+            XCTAssertFalse(p.resolvedExamType.rawValue.isEmpty, "题 \(p.id) 缺题型")
+            XCTAssertFalse(p.resolvedDifficulty.rawValue.isEmpty, "题 \(p.id) 缺难度")
+            XCTAssertFalse(p.resolvedTrapType.rawValue.isEmpty, "题 \(p.id) 缺默认陷阱归因")
+        }
+    }
+
+    func testKnowledgeMapGroupsCoverProblems() {
+        let examTypeGroups = KnowledgeMapData.groups(mode: .examType)
+        let difficultyGroups = KnowledgeMapData.groups(mode: .difficulty)
+        let tagGroups = KnowledgeMapData.groups(mode: .tag)
+
+        XCTAssertGreaterThanOrEqual(examTypeGroups.count, 10, "知识图谱题型分组过少")
+        XCTAssertEqual(difficultyGroups.count, ProblemDifficulty.allCases.count, "知识图谱难度分组应覆盖全部难度")
+        XCTAssertGreaterThanOrEqual(tagGroups.count, 20, "知识图谱知识点标签过少")
+
+        for group in examTypeGroups + difficultyGroups + tagGroups {
+            XCTAssertFalse(group.problems.isEmpty, "知识图谱分组 \(group.title) 不应为空")
+            XCTAssertGreaterThan(group.avgMinutes, 0, "知识图谱分组 \(group.title) 平均用时应 > 0")
+        }
+
+        let examTypeIds = Set(examTypeGroups.flatMap { $0.problems.map(\.id) })
+        let difficultyIds = Set(difficultyGroups.flatMap { $0.problems.map(\.id) })
+        let tagIds = Set(tagGroups.flatMap { $0.problems.map(\.id) })
+        let allIds = Set(ProblemBank.all.map(\.id))
+        XCTAssertEqual(examTypeIds, allIds, "按题型分组应覆盖全部题")
+        XCTAssertEqual(difficultyIds, allIds, "按难度分组应覆盖全部题")
+        XCTAssertEqual(tagIds, allIds, "按知识点标签分组应覆盖全部题")
+    }
+
     func testSubjectiveHasScoringPoints() {
         for p in ProblemBank.all where p.kind == .subjective {
             guard let ins = p.insight else { return XCTFail("主观题 \(p.id) 缺 insight") }
@@ -73,6 +151,54 @@ final class DataIntegrityTests: XCTestCase {
             XCTAssertFalse(t.structure.isEmpty, "模板 \(t.id) 应有作答结构")
             XCTAssertFalse(t.terms.isEmpty, "模板 \(t.id) 应有术语")
         }
+        // 第四批：术语条目扩到 40+
+        let termCount = TermLibraryData.all.reduce(0) { $0 + $1.terms.count }
+        XCTAssertGreaterThanOrEqual(termCount, 40, "术语条目应 ≥ 40，当前 \(termCount)")
+    }
+
+    func testTermLibraryFiltersCoverTemplates() {
+        let allIds = Set(TermLibraryData.all.map(\.id))
+        let filteredAllIds = Set(TermLibraryData.all.filter { TermLibraryFilter.all.matches($0) }.map(\.id))
+        XCTAssertEqual(filteredAllIds, allIds, "术语模板「全部」筛选应覆盖所有模板")
+
+        for filter in TermLibraryFilter.allCases where filter != .all {
+            let ids = Set(TermLibraryData.all.filter { filter.matches($0) }.map(\.id))
+            XCTAssertFalse(ids.isEmpty, "术语模板筛选 \(filter.rawValue) 不应为空")
+        }
+
+        let groupedIds = Set(TermLibraryFilter.allCases
+            .filter { $0 != .all }
+            .flatMap { filter in TermLibraryData.all.filter { filter.matches($0) }.map(\.id) })
+        XCTAssertEqual(groupedIds, allIds, "术语模板分类筛选应覆盖全部模板")
+    }
+
+    /// 内容充实第四批：作文升格零件卡覆盖六大零件、量达标。
+    func testUpgradeCardCoverage() {
+        XCTAssertGreaterThanOrEqual(CompositionUpgradeData.all.count, 80,
+                                    "升格卡应 ≥ 80，当前 \(CompositionUpgradeData.all.count)")
+        let ids = CompositionUpgradeData.all.map(\.id)
+        XCTAssertEqual(ids.count, Set(ids).count, "升格卡 ID 不应重复")
+        for part in CompositionUpgradeData.parts {
+            XCTAssertGreaterThanOrEqual(CompositionUpgradeData.cards(in: part).count, 5,
+                                        "零件「\(part)」升格卡过少")
+        }
+        for c in CompositionUpgradeData.all {
+            XCTAssertFalse(c.before.isEmpty, "升格卡 \(c.id) 缺平庸版")
+            XCTAssertFalse(c.after.isEmpty, "升格卡 \(c.id) 缺升格版")
+            XCTAssertFalse(c.why.isEmpty, "升格卡 \(c.id) 缺点评")
+            XCTAssertFalse(c.pattern.isEmpty, "升格卡 \(c.id) 缺可套句式")
+            XCTAssertNotEqual(c.before, c.after, "升格卡 \(c.id) 前后不应相同")
+        }
+    }
+
+    func testUpgradeCardPartsCoverAllCards() {
+        let allIds = Set(CompositionUpgradeData.all.map(\.id))
+        let groupedCards = CompositionUpgradeData.parts.flatMap { CompositionUpgradeData.cards(in: $0) }
+        let groupedIds = Set(groupedCards.map(\.id))
+        XCTAssertEqual(groupedIds, allIds, "作文升格零件分组必须覆盖全部卡片")
+        XCTAssertEqual(groupedCards.count, groupedIds.count, "作文升格卡不应被多个零件重复收录")
+        XCTAssertEqual(Set(CompositionUpgradeData.all.map(\.part)), Set(CompositionUpgradeData.parts),
+                       "升格卡 part 必须来自 CompositionUpgradeData.parts")
     }
 
     func testDictationIntegrity() {
@@ -80,16 +206,116 @@ final class DataIntegrityTests: XCTestCase {
         XCTAssertEqual(ids.count, Set(ids).count, "默写条目 ID 不应重复")
         for d in DictationData.all {
             XCTAssertFalse(d.lines.isEmpty, "默写 \(d.id) 应有名句")
+            XCTAssertFalse(d.source.isEmpty, "默写 \(d.id) 缺篇目出处")
+            XCTAssertFalse(d.situation.isEmpty, "默写 \(d.id) 缺情境提示")
+            // 易错字必须真的出现在名句里，避免标错
+            let joined = d.lines.joined()
+            for t in d.tricky {
+                XCTAssertTrue(joined.contains(t), "默写 \(d.id) 易错字「\(t)」未出现在名句中")
+            }
+        }
+    }
+
+    /// 内容充实第一批：名篇默写须覆盖 64 篇必背（按篇目去重）。
+    func testDictationCoverage() {
+        let sources = Set(DictationData.all.map(\.source))
+        XCTAssertGreaterThanOrEqual(sources.count, 60, "默写应覆盖必背篇目（目标 64 篇），当前 \(sources.count)")
+    }
+
+    /// 默写星图前台分组：高中/初中文言/初中诗词三组必须覆盖全量条目。
+    func testDictationStarGroupsCoverAllEntries() {
+        let allIds = Set(DictationData.all.map(\.id))
+        let starAllIds = Set(DictationStarGroup.all.entries.map(\.id))
+        XCTAssertEqual(starAllIds, allIds, "默写星图「全部」分组应等于 DictationData.all")
+
+        let sectionGroups = DictationStarGroup.allCases.filter { $0 != .all }
+        let groupedEntries = sectionGroups.flatMap(\.entries)
+        let groupedIds = Set(groupedEntries.map(\.id))
+
+        XCTAssertEqual(groupedIds, allIds, "默写星图三个分组必须覆盖全部默写条目")
+        XCTAssertEqual(groupedEntries.count, groupedIds.count, "默写星图分组之间不应重复条目")
+        for group in sectionGroups {
+            XCTAssertFalse(group.entries.isEmpty, "默写星图分组 \(group.title) 不应为空")
+        }
+    }
+
+    /// 内容充实第一批：字音字形成语题量达标（低门槛入口送分项）。
+    func testCharBasicsCoverage() {
+        let count = ProblemBank.all.filter { $0.topic == .charBasics }.count
+        XCTAssertGreaterThanOrEqual(count, 30, "字音字形成语题应 ≥ 30，当前 \(count)")
+        // 这些题都应挂在免费的字词根基节点
+        for p in ProblemBank.all where p.topic == .charBasics {
+            XCTAssertEqual(p.nodeId, "n_charbasics", "字词题 \(p.id) 应挂 n_charbasics 节点")
+        }
+    }
+
+    /// 内容充实第二批：文言文 / 语用两大重点板块题量达标。
+    func testClassicalLanguageCoverage() {
+        let classical = ProblemBank.all.filter { $0.topic == .classical }.count
+        let language = ProblemBank.all.filter { $0.topic == .language }.count
+        XCTAssertGreaterThanOrEqual(classical, 60, "文言文题应 ≥ 60，当前 \(classical)")
+        XCTAssertGreaterThanOrEqual(language, 60, "语言文字运用题应 ≥ 60，当前 \(language)")
+    }
+
+    /// 内容充实第三批：信息类 / 文学类阅读题量达标。
+    func testReadingCoverage() {
+        let info = ProblemBank.all.filter { $0.topic == .infoReading }.count
+        let literary = ProblemBank.all.filter { $0.topic == .literaryReading }.count
+        XCTAssertGreaterThanOrEqual(info, 40, "信息类阅读题应 ≥ 40，当前 \(info)")
+        XCTAssertGreaterThanOrEqual(literary, 40, "文学类阅读题应 ≥ 40，当前 \(literary)")
+    }
+
+    /// 内容充实第五批：古诗鉴赏 / 全卷压轴题量达标。
+    func testPoetryComprehensiveCoverage() {
+        let poetry = ProblemBank.all.filter { $0.topic == .poetry }.count
+        let comp = ProblemBank.all.filter { $0.topic == .comprehensive }.count
+        XCTAssertGreaterThanOrEqual(poetry, 30, "古诗鉴赏题应 ≥ 30，当前 \(poetry)")
+        XCTAssertGreaterThanOrEqual(comp, 15, "全卷压轴题应 ≥ 15，当前 \(comp)")
+    }
+
+    /// 内容充实第五批：文言实词库继续扩充（向 120 实词推进）。
+    func testClassicalShiciCount() {
+        let shici = ClassicalData.words.filter { $0.category == "实词" }.count
+        XCTAssertGreaterThanOrEqual(shici, 60, "文言实词应 ≥ 60，当前 \(shici)")
+    }
+
+    /// 名篇默写：题型场(ProblemBank)与图鉴(DictationData)应一致覆盖 64 篇。
+    func testDictationBankMatchesStar() {
+        let bank = ProblemBank.all.filter { $0.topic == .dictation }.count
+        XCTAssertEqual(bank, DictationData.all.count, "题型场默写题数应与默写星图一致")
+        XCTAssertGreaterThanOrEqual(bank, 64, "题型场默写题应覆盖 64 篇，当前 \(bank)")
+    }
+
+    /// 翻译/补写等主观题：采分点分值之和应等于 insight.fullScore（守门，防分值标错）。
+    func testSubjectiveScoreSumPositive() {
+        for p in ProblemBank.all where p.kind == .subjective {
+            guard let ins = p.insight else { continue }
+            let sum = ins.scoringPoints.reduce(0) { $0 + $1.points }
+            XCTAssertEqual(sum, ins.fullScore, accuracy: 0.001, "题 \(p.id) 采分点分值之和与满分不一致")
+            for sp in ins.scoringPoints {
+                XCTAssertGreaterThan(sp.points, 0, "题 \(p.id) 采分点 \(sp.id) 分值应 > 0")
+                XCTAssertFalse(sp.hint.isEmpty, "题 \(p.id) 采分点 \(sp.id) 缺自评说明")
+            }
         }
     }
 
     func testCompositionIntegrity() {
+        XCTAssertGreaterThanOrEqual(CompositionData.all.count, 30,
+                                    "作文材料题应 ≥ 30，当前 \(CompositionData.all.count)")
         let ids = CompositionData.all.map(\.id)
         XCTAssertEqual(ids.count, Set(ids).count, "作文题 ID 不应重复")
         for p in CompositionData.all {
+            XCTAssertFalse(p.interpretKeys.isEmpty, "作文 \(p.id) 应有审题要点")
             XCTAssertFalse(p.validAngles.isEmpty, "作文 \(p.id) 应有参考立意")
+            XCTAssertFalse(p.offTopicRedlines.isEmpty, "作文 \(p.id) 应有跑题红线")
+            XCTAssertFalse(p.models.isEmpty, "作文 \(p.id) 应有范文片段")
             XCTAssertEqual(p.rubric.reduce(0) { $0 + $1.maxScore }, 60, "作文量表合计应为 60 分")
         }
+    }
+
+    func testCompositionProblemCoverage() {
+        let count = ProblemBank.all.filter { $0.topic == .composition }.count
+        XCTAssertGreaterThanOrEqual(count, 15, "作文主线训练题应 ≥ 15，当前 \(count)")
     }
 
     func testImageryIntegrity() {
@@ -253,6 +479,131 @@ final class DataIntegrityTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(pool.count, 3, "链 \(c.id) 第 \(i) 步干扰项不足")
             }
         }
+    }
+
+    /// 良师益友 P1：原文定位训练数据完整、出处下标合法。
+    func testEvidenceIntegrity() {
+        XCTAssertGreaterThanOrEqual(EvidenceData.all.count, 20, "原文定位语段应 ≥ 20，当前 \(EvidenceData.all.count)")
+        let infoCount = EvidenceData.all.filter { $0.category == "信息类" }.count
+        let literaryCount = EvidenceData.all.filter { $0.category == "文学类" }.count
+        XCTAssertGreaterThanOrEqual(infoCount, 10, "信息类原文定位语段应 ≥ 10，当前 \(infoCount)")
+        XCTAssertGreaterThanOrEqual(literaryCount, 10, "文学类原文定位语段应 ≥ 10，当前 \(literaryCount)")
+        let ids = EvidenceData.all.map(\.id)
+        XCTAssertEqual(ids.count, Set(ids).count, "语段 ID 不应重复")
+        for p in EvidenceData.all {
+            XCTAssertFalse(p.sentences.isEmpty, "语段 \(p.id) 缺原文")
+            XCTAssertFalse(p.question.isEmpty, "语段 \(p.id) 缺题目")
+            XCTAssertFalse(p.evidence.isEmpty, "语段 \(p.id) 缺采分点")
+            XCTAssertGreaterThan(p.fullScore, 0, "语段 \(p.id) 满分应 > 0")
+            let epIds = p.evidence.map(\.id)
+            XCTAssertEqual(epIds.count, Set(epIds).count, "语段 \(p.id) 采分点 ID 不应重复")
+            for e in p.evidence {
+                XCTAssertFalse(e.sourceIndices.isEmpty, "采分点 \(e.id) 缺出处")
+                XCTAssertFalse(e.howToSay.isEmpty, "采分点 \(e.id) 缺「换说法」说明")
+                for idx in e.sourceIndices {
+                    XCTAssertTrue(p.sentences.indices.contains(idx),
+                                  "采分点 \(e.id) 出处下标 \(idx) 越界（原文 \(p.sentences.count) 句）")
+                }
+            }
+        }
+    }
+
+    /// 高考实战感：阅读不能只是一题一练，必须形成一文多问题组。
+    func testReadingQuestionSetIntegrity() {
+        XCTAssertEqual(ReadingQuestionSetData.all.count, EvidenceData.all.count,
+                       "阅读题组应与原文定位材料一一对应")
+        XCTAssertGreaterThanOrEqual(ReadingQuestionSetData.infoSets.count, 10,
+                                    "信息类阅读题组应 ≥ 10")
+        XCTAssertGreaterThanOrEqual(ReadingQuestionSetData.literarySets.count, 10,
+                                    "文学类阅读题组应 ≥ 10")
+
+        let ids = ReadingQuestionSetData.all.map(\.id)
+        XCTAssertEqual(ids.count, Set(ids).count, "阅读题组 ID 不应重复")
+        for set in ReadingQuestionSetData.all {
+            XCTAssertGreaterThanOrEqual(set.questions.count, 3,
+                                        "题组 \(set.id) 至少应有 3 问")
+            XCTAssertFalse(set.sentences.isEmpty, "题组 \(set.id) 缺原文")
+            XCTAssertGreaterThan(set.totalScore, 0, "题组 \(set.id) 总分应 > 0")
+            let qids = set.questions.map(\.id)
+            XCTAssertEqual(qids.count, Set(qids).count, "题组 \(set.id) 小题 ID 不应重复")
+            for q in set.questions {
+                XCTAssertFalse(q.prompt.isEmpty, "题组 \(set.id) 小题 \(q.id) 缺题干")
+                XCTAssertFalse(q.referenceAnswer.isEmpty, "题组 \(set.id) 小题 \(q.id) 缺参考答案")
+                XCTAssertGreaterThan(q.points, 0, "题组 \(set.id) 小题 \(q.id) 分值应 > 0")
+                XCTAssertFalse(q.evidence.isEmpty, "题组 \(set.id) 小题 \(q.id) 缺采分点")
+                let epIds = q.evidence.map(\.id)
+                XCTAssertEqual(epIds.count, Set(epIds).count, "题组 \(set.id) 小题 \(q.id) 采分点 ID 重复")
+                for e in q.evidence {
+                    XCTAssertFalse(e.sourceIndices.isEmpty, "采分点 \(e.id) 缺出处")
+                    XCTAssertFalse(e.howToSay.isEmpty, "采分点 \(e.id) 缺换说法说明")
+                    for idx in e.sourceIndices {
+                        XCTAssertTrue(set.sentences.indices.contains(idx),
+                                      "题组 \(set.id) 采分点 \(e.id) 出处下标 \(idx) 越界")
+                    }
+                }
+            }
+        }
+    }
+
+    func testReadingCategoryFiltersCoverReadingMaterials() {
+        let setIds = Set(ReadingQuestionSetData.all.map(\.id))
+        let allSetIds = Set(ReadingQuestionSetData.all.filter { ReadingCategoryFilter.all.matches($0.category) }.map(\.id))
+        let infoSetIds = Set(ReadingQuestionSetData.all.filter { ReadingCategoryFilter.info.matches($0.category) }.map(\.id))
+        let literarySetIds = Set(ReadingQuestionSetData.all.filter { ReadingCategoryFilter.literary.matches($0.category) }.map(\.id))
+        XCTAssertEqual(allSetIds, setIds, "阅读分类「全部」应覆盖全部题组")
+        XCTAssertFalse(infoSetIds.isEmpty, "信息类题组筛选不应为空")
+        XCTAssertFalse(literarySetIds.isEmpty, "文学类题组筛选不应为空")
+        XCTAssertEqual(infoSetIds.union(literarySetIds), setIds, "信息类+文学类应覆盖全部题组")
+        XCTAssertTrue(infoSetIds.isDisjoint(with: literarySetIds), "信息类和文学类题组不应重叠")
+
+        let passageIds = Set(EvidenceData.all.map(\.id))
+        let allPassageIds = Set(EvidenceData.all.filter { ReadingCategoryFilter.all.matches($0.category) }.map(\.id))
+        let infoPassageIds = Set(EvidenceData.all.filter { ReadingCategoryFilter.info.matches($0.category) }.map(\.id))
+        let literaryPassageIds = Set(EvidenceData.all.filter { ReadingCategoryFilter.literary.matches($0.category) }.map(\.id))
+        XCTAssertEqual(allPassageIds, passageIds, "阅读分类「全部」应覆盖全部定位材料")
+        XCTAssertEqual(infoPassageIds.union(literaryPassageIds), passageIds, "信息类+文学类应覆盖全部定位材料")
+        XCTAssertTrue(infoPassageIds.isDisjoint(with: literaryPassageIds), "信息类和文学类定位材料不应重叠")
+    }
+
+    /// 良师益友 P7：作文精选素材 + 范文骨架完整。
+    func testEssayMaterialIntegrity() {
+        XCTAssertGreaterThanOrEqual(EssayMaterialData.figures.count, 20,
+                                    "精选人物应 ≥ 20，当前 \(EssayMaterialData.figures.count)")
+        let fids = EssayMaterialData.figures.map(\.id)
+        XCTAssertEqual(fids.count, Set(fids).count, "人物 ID 不应重复")
+        var facetIds: [String] = []
+        for f in EssayMaterialData.figures {
+            XCTAssertGreaterThanOrEqual(f.facets.count, 3, "人物「\(f.name)」侧面应 ≥ 3")
+            for fa in f.facets {
+                facetIds.append(fa.id)
+                XCTAssertFalse(fa.story.isEmpty, "侧面 \(fa.id) 缺事例")
+                XCTAssertFalse(fa.apply.isEmpty, "侧面 \(fa.id) 缺可论证话题")
+            }
+        }
+        XCTAssertEqual(facetIds.count, Set(facetIds).count, "侧面 ID 不应重复")
+
+        XCTAssertGreaterThanOrEqual(EssayMaterialData.skeletons.count, 20,
+                                    "范文骨架应 ≥ 20，当前 \(EssayMaterialData.skeletons.count)")
+        for s in EssayMaterialData.skeletons {
+            XCTAssertFalse(s.thesis.isEmpty, "骨架 \(s.id) 缺中心论点")
+            XCTAssertGreaterThanOrEqual(s.points.count, 3, "骨架 \(s.id) 分论点应 ≥ 3")
+        }
+    }
+
+    func testEssayMaterialFiltersRichEnough() {
+        let figureTags = EssayMaterialFilter.figureTags
+        XCTAssertEqual(figureTags.first, EssayMaterialFilter.allTag, "人物素材筛选应先提供全部入口")
+        XCTAssertEqual(figureTags.count, Set(figureTags).count, "人物素材筛选标签不应重复")
+        XCTAssertGreaterThanOrEqual(figureTags.count, 20, "人物素材筛选标签应足够丰富")
+
+        let facetTags = Set(EssayMaterialData.figures.flatMap { $0.facets.map(\.facet) })
+        XCTAssertTrue(Set(figureTags).isSuperset(of: facetTags), "人物素材筛选标签应覆盖所有人物侧面")
+
+        let skeletonTopics = EssayMaterialFilter.skeletonTopics
+        XCTAssertEqual(skeletonTopics.first, EssayMaterialFilter.allTag, "骨架筛选应先提供全部入口")
+        XCTAssertEqual(skeletonTopics.count, Set(skeletonTopics).count, "骨架话题筛选不应重复")
+        XCTAssertEqual(Set(skeletonTopics.dropFirst()), Set(EssayMaterialData.skeletons.map(\.topic)),
+                       "骨架话题筛选必须覆盖全部范文骨架")
     }
 
     func testLoreIntegrity() {

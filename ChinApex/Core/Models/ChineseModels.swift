@@ -139,6 +139,25 @@ enum ChineseWeapon: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    /// 最狠一招：可立即执行的提分动作（提分术，源自高分操作手册思路）。
+    var killerMove: String {
+        switch self {
+        case .charDistinguish:  return "先想这个字「什么意思」，再判字形对错——据义辨形，别凭语感。"
+        case .idiomContext:     return "成语先看语境三件事：褒贬 / 对象 / 轻重，对不上就是错。"
+        case .dictationAssoc:   return "只练你「会写错的那几个字」，别傻背全篇——盯住易错字。"
+        case .scoringPointHit:  return "下笔前先在草稿列出采分点，再逐点作答、分条写①②③。"
+        case .emotionTemplate:  return "诗歌答题死公式：术语 + 翻译诗句 + 情感，缺一不可（核心术语只记 8 个）。"
+        case .sentenceTriple:   return "赏析三件套：哪个角度(修辞/句式/用词) → 具体怎么好 → 什么效果/情感。"
+        case .characterExtract: return "文学主观题背死 6 维度：人物/情节/环境/主旨/读者/语言，任选 3 个组合必踩分。"
+        case .classicalDecode:  return "翻译先圈人名地名官名(跳过不译)，剩下单字「组双字」，组不出的就是采分点。"
+        case .infoLocate:       return "读文只用笔尖指着读，圈「但是/因此/例如」，答案必在这三类词附近。"
+        case .promptKeyword:    return "审题圈核心概念+限制词；作文第一段一句话亮观点，每段首句是短判断句。"
+        case .upgradeRubric:    return "对照内容/表达/发展三维勾选，精准找出你离上一档差在「哪一维」。"
+        case .multiAngle:       return "探究先亮观点，再从「文本+主旨+现实」三角度分点，自圆其说。"
+        case .critiqueTerm:     return "用专业术语撑分：叙事视角/意象/张力/反讽…一个术语顶一句白话。"
+        }
+    }
+
     var icon: String {
         switch self {
         case .charDistinguish:  return "textformat.abc"
@@ -175,6 +194,40 @@ enum ProblemKind: String, Codable {
     case subjective  // 主观题（采分点自评）
 }
 
+enum ProblemDifficulty: String, Codable, CaseIterable, Identifiable {
+    case foundation = "基础"
+    case standard = "标准"
+    case advanced = "拔高"
+    case sprint = "冲刺"
+
+    var id: String { rawValue }
+}
+
+enum ExamQuestionType: String, Codable, CaseIterable, Identifiable {
+    case charSound = "字音辨析"
+    case charShape = "字形辨析"
+    case idiomUsage = "成语语境"
+    case dictation = "情境默写"
+    case infoCompare = "信息比对"
+    case infoSummary = "信息概括"
+    case literaryCharacter = "人物形象"
+    case literarySentence = "句子赏析"
+    case literaryTheme = "情感主旨"
+    case classicalWord = "文言实词"
+    case classicalFunction = "文言虚词"
+    case classicalTranslate = "文言翻译"
+    case poetryEmotion = "诗歌情感"
+    case poetryTechnique = "诗歌手法"
+    case languageDisease = "病句辨析"
+    case languageCoherence = "语段衔接"
+    case compositionReview = "作文审题"
+    case compositionStructure = "作文结构"
+    case compositionUpgrade = "作文升格"
+    case comprehensive = "综合压轴"
+
+    var id: String { rawValue }
+}
+
 /// 阅卷人之眼：主观题的"双解对照"——参考答案 vs 采分点拆解。
 struct ScoringInsight: Codable {
     let referenceAnswer: String      // 参考答案全文
@@ -204,5 +257,108 @@ struct ChineseProblem: Codable, Identifiable {
     // 主观题（采分点自评）
     var insight: ScoringInsight? = nil
 
+    // 细粒度诊断元数据：可手填；未手填的老题由下方计算属性按板块/武器/题号推断。
+    var knowledgeTags: [String] = []
+    var difficulty: ProblemDifficulty? = nil
+    var examType: ExamQuestionType? = nil
+    var trapType: TrapType? = nil
+    var estimatedMinutes: Int? = nil
+
     var isObjective: Bool { kind == .objective }
+
+    var resolvedDifficulty: ProblemDifficulty {
+        if let difficulty { return difficulty }
+        if stage == .sprint || topic == .comprehensive { return .sprint }
+        if kind == .subjective { return .advanced }
+        switch topic {
+        case .charBasics, .baseDictation, .dictation: return .foundation
+        case .composition, .literaryReading, .classical, .poetry: return .standard
+        default: return .standard
+        }
+    }
+
+    var resolvedExamType: ExamQuestionType {
+        if let examType { return examType }
+        switch topic {
+        case .charBasics:
+            if id.contains("_s") || content.contains("注音") { return .charSound }
+            if id.contains("_f") || content.contains("错别字") { return .charShape }
+            return .idiomUsage
+        case .baseDictation, .dictation:
+            return .dictation
+        case .infoReading:
+            return kind == .objective ? .infoCompare : .infoSummary
+        case .literaryReading:
+            if weapon == .characterExtract || content.contains("人物") || content.contains("形象") { return .literaryCharacter }
+            if weapon == .sentenceTriple || content.contains("赏析") || content.contains("画线句") { return .literarySentence }
+            return .literaryTheme
+        case .classical:
+            if kind == .subjective || content.contains("译") { return .classicalTranslate }
+            if content.contains("虚词") { return .classicalFunction }
+            return .classicalWord
+        case .poetry:
+            if content.contains("手法") || content.contains("赏析") { return .poetryTechnique }
+            return .poetryEmotion
+        case .language:
+            if content.contains("病") { return .languageDisease }
+            return .languageCoherence
+        case .composition:
+            if nodeId == "n_comp_struct" { return .compositionStructure }
+            if nodeId == "n_comp_upgrade" { return .compositionUpgrade }
+            return .compositionReview
+        case .comprehensive:
+            return .comprehensive
+        }
+    }
+
+    var resolvedTrapType: TrapType {
+        if let trapType { return trapType }
+        if let first = insight?.commonTraps.compactMap({ TrapType.infer(from: $0) }).first { return first }
+        let text = content + " " + explanation
+        if let inferred = TrapType.infer(from: text) { return inferred }
+        switch resolvedExamType {
+        case .infoCompare: return .substitute
+        case .idiomUsage: return .object
+        case .charShape, .charSound, .dictation: return .careless
+        case .classicalWord, .classicalFunction: return .literal
+        case .languageDisease, .languageCoherence: return .illogical
+        default: return .unknown
+        }
+    }
+
+    var resolvedEstimatedMinutes: Int {
+        if let estimatedMinutes { return estimatedMinutes }
+        if kind == .subjective {
+            switch topic {
+            case .composition: return 6
+            case .infoReading, .literaryReading, .classical, .poetry, .comprehensive: return 5
+            case .dictation, .baseDictation: return 2
+            default: return 4
+            }
+        }
+        switch topic {
+        case .charBasics, .language: return 2
+        case .dictation, .baseDictation: return 2
+        case .composition: return 3
+        case .infoReading, .literaryReading, .classical, .poetry, .comprehensive: return 3
+        }
+    }
+
+    var resolvedKnowledgeTags: [String] {
+        if !knowledgeTags.isEmpty { return knowledgeTags }
+        var tags = [topic.name, resolvedExamType.rawValue]
+        if let weapon { tags.append(weapon.name) }
+        if kind == .subjective { tags.append("采分点自评") }
+        if insight != nil { tags.append("阅卷采分") }
+        if topic == .composition, let nodeId {
+            switch nodeId {
+            case "n_comp_topic": tags.append("审题立意")
+            case "n_comp_struct": tags.append("分论点素材")
+            case "n_comp_upgrade": tags.append("语言升格")
+            default: break
+            }
+        }
+        if topic == .dictation || topic == .baseDictation { tags.append("易错字") }
+        return Array(Set(tags)).sorted()
+    }
 }

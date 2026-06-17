@@ -13,6 +13,10 @@ struct NodeDetailView: View {
         guard let bid = node.bossCaseId else { return nil }
         return ProblemBank.all.first { $0.id == bid }
     }
+    /// 本关板块在「题型场」的全部同类题（用于导流：精选过关 → 专项刷透）。
+    private var topicBank: [ChineseProblem] {
+        ProblemBank.all.filter { $0.topic == node.topic }
+    }
 
     var body: some View {
         ScrollView {
@@ -33,12 +37,32 @@ struct NodeDetailView: View {
 
                 // 练
                 if !problems.isEmpty {
-                    section("练 · 关卡题目（\(problems.count)）", icon: "square.and.pencil", color: .apexStarBlue)
+                    section("练 · 精选过关题（\(problems.count)）", icon: "square.and.pencil", color: .apexStarBlue)
                     NavigationLink { ProblemSessionView(problems: problems, title: node.title) } label: {
                         startCard
                     }.buttonStyle(.plain)
                 } else {
                     Text("本关题目即将上线。").font(.caption).foregroundColor(.secondary)
+                }
+
+                // 拓展 · 导流到「题型场」专项全量 / 默写星图（分工：跟着学 → 使劲刷 / 背着记）
+                let extra = topicBank.count - problems.count
+                if extra > 0 {
+                    section("拓展 · 同类专项刷透", icon: "square.grid.2x2", color: .apexEmerald)
+                    NavigationLink {
+                        ProblemSessionView(problems: topicBank, title: "\(node.topic.name) · 专项")
+                    } label: {
+                        linkCard(icon: "square.and.pencil",
+                                 title: "去题型场 · \(node.topic.name)",
+                                 subtitle: "本板块共 \(topicBank.count) 题，刷透更稳", color: .apexEmerald)
+                    }.buttonStyle(.plain)
+                }
+                if node.topic == .dictation {
+                    NavigationLink { DictationStarView() } label: {
+                        linkCard(icon: "sparkles",
+                                 title: "默写星图 · 背诵 \(DictationData.all.count) 篇",
+                                 subtitle: "背熟点亮、易错字高亮", color: .apexGold)
+                    }.buttonStyle(.plain)
                 }
 
                 if let w = node.weaponUnlocked {
@@ -113,13 +137,37 @@ struct NodeDetailView: View {
         .cardSurface(padding: Spacing.lg)
     }
 
+    private func linkCard(icon: String, title: String, subtitle: String, color: Color) -> some View {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: icon).font(.title2).foregroundColor(color)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(AppFont.cardTitle)
+                Text(subtitle).font(.caption).foregroundColor(.secondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+        }
+        .cardSurface(padding: Spacing.lg)
+    }
+
     private func weaponCard(_ w: ChineseWeapon) -> some View {
         HStack(alignment: .top, spacing: Spacing.md) {
             Image(systemName: w.icon).font(.title3).foregroundColor(.apexGold)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text("武器 · \(w.name)").font(AppFont.cardTitle)
                 Text(w.insight).font(.caption).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                // 提分术：最狠一招
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("最狠一招", systemImage: "bolt.fill")
+                        .font(.caption2.bold()).foregroundColor(.apexLava)
+                    Text(w.killerMove).font(.caption).foregroundColor(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(Spacing.sm)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.apexLava.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: Radius.chip))
             }
             Spacer()
         }

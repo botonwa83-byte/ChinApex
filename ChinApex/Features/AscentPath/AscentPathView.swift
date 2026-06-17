@@ -5,6 +5,7 @@ import SwiftUI
 struct AscentPathView: View {
     @ObservedObject private var progress = ProgressManager.shared
     @ObservedObject private var purchase = PurchaseManager.shared
+    @ObservedObject private var daily = DailyPlanManager.shared
     @State private var showPaywall = false
 
     private var nodes: [LearningNode] { MainLineData.nodes }
@@ -14,6 +15,8 @@ struct AscentPathView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     dashboard
+                    dailyPlanCard
+                    quickAccessSection
                     if !purchase.isUnlocked { unlockBanner }
                     ForEach(nodes) { node in
                         nodeLink(node)
@@ -42,6 +45,113 @@ struct AscentPathView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+    }
+
+    // MARK: 高频提分入口
+
+    private var quickAccessSection: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            SectionHeader(title: "高频提分入口", systemImage: "bolt.fill", accent: .apexLava)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.md),
+                                GridItem(.flexible(), spacing: Spacing.md)], spacing: Spacing.md) {
+                NavigationLink { DictationStarView() } label: {
+                    shortcutCard(icon: "sparkles",
+                                 title: "默写星图",
+                                 subtitle: "\(DictationData.all.count) 篇查缺补漏",
+                                 color: .apexGold)
+                }.buttonStyle(.plain)
+
+                NavigationLink { EvidenceTrainingView() } label: {
+                    shortcutCard(icon: "doc.text.magnifyingglass",
+                                 title: "阅读题组",
+                                 subtitle: "\(ReadingQuestionSetData.all.count) 篇完整材料",
+                                 color: .apexStarBlue)
+                }.buttonStyle(.plain)
+
+                NavigationLink { CompositionWorkshopView() } label: {
+                    shortcutCard(icon: "square.and.pencil",
+                                 title: "作文工坊",
+                                 subtitle: "审题 · 素材 · 升格",
+                                 color: .apexLava)
+                }.buttonStyle(.plain)
+
+                NavigationLink { TermLibraryView() } label: {
+                    shortcutCard(icon: "text.book.closed",
+                                 title: "术语模板",
+                                 subtitle: "\(TermLibraryData.all.count) 套答题公式",
+                                 color: .apexEmerald)
+                }.buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func shortcutCard(icon: String, title: String, subtitle: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundColor(color)
+            Text(title)
+                .font(AppFont.cardTitle)
+                .foregroundColor(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+            Text(subtitle)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+        .cardSurface(padding: Spacing.lg)
+    }
+
+    // MARK: 今日 20 分钟微任务
+
+    private var dailyPlanCard: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack {
+                Label("今日 \(daily.totalMinutes) 分钟", systemImage: "checklist")
+                    .font(AppFont.cardTitle).foregroundColor(.primary)
+                Spacer()
+                if daily.allDone {
+                    Label("已完成", systemImage: "checkmark.seal.fill")
+                        .font(.caption.bold()).foregroundColor(.apexEmerald)
+                } else {
+                    Text("\(daily.completedCount)/\(daily.tasks.count)")
+                        .font(.caption.bold()).foregroundColor(.apexLava)
+                }
+            }
+            Text("每天就练这几样，少而精，贵在坚持。")
+                .font(.caption).foregroundColor(.secondary)
+            ForEach(daily.tasks) { t in dailyTaskRow(t) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+    }
+
+    @ViewBuilder
+    private func dailyTaskRow(_ t: DailyTask) -> some View {
+        let done = daily.isDone(t.id)
+        NavigationLink {
+            ProblemSessionView(problems: t.problems, title: t.title)
+                .onDisappear { daily.markDone(t.id) }
+        } label: {
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: done ? "checkmark.circle.fill" : t.icon)
+                    .font(.title3).foregroundColor(done ? .apexEmerald : .apexLava)
+                    .frame(width: 26)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(t.title).font(.subheadline.weight(.medium))
+                        .foregroundColor(.primary)
+                        .strikethrough(done, color: .secondary)
+                    Text(t.detail).font(.caption2).foregroundColor(.secondary).lineLimit(1)
+                }
+                Spacer()
+                Text("\(t.minutes)′").font(.caption2).foregroundColor(.secondary)
+                Image(systemName: "chevron.right").font(.caption2).foregroundColor(.secondary)
+            }
+            .padding(.vertical, 4)
+        }
+        .buttonStyle(.plain)
     }
 
     private func stat(_ value: String, _ label: String, _ color: Color) -> some View {

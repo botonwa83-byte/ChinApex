@@ -7,11 +7,36 @@ struct ProblemSessionView: View {
     let title: String
     @State private var index = 0
 
+    // 限时模式（良师益友 P5）：默认关闭，可一键开启倒计时，练「紧迫感下的准确率」。
+    @State private var remaining: Int? = nil
+    @State private var timedUp = false
+    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    /// 时间预算：阅读类每题更慢，其余每题 ~75 秒。
+    private var budget: Int {
+        let per = (problems.first?.topic).map { t -> Int in
+            (t == .infoReading || t == .literaryReading) ? 120 : 75
+        } ?? 75
+        return problems.count * per
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             ProgressView(value: Double(index + 1), total: Double(max(problems.count, 1)))
                 .tint(.apexLava)
                 .padding(.horizontal, Spacing.xl).padding(.top, Spacing.sm)
+
+            if let r = remaining {
+                HStack(spacing: 6) {
+                    Image(systemName: timedUp ? "exclamationmark.circle.fill" : "stopwatch")
+                    Text(timedUp ? "时间到！练的就是这种紧迫感" : timeText(r))
+                        .font(.subheadline.weight(.medium).monospacedDigit())
+                    Spacer()
+                    Button("停止") { remaining = nil; timedUp = false }
+                        .font(.caption)
+                }
+                .foregroundColor(timedUp ? .apexDanger : .apexLava)
+                .padding(.horizontal, Spacing.xl).padding(.vertical, 6)
+            }
 
             ScrollView {
                 if problems.indices.contains(index) {
@@ -36,6 +61,27 @@ struct ProblemSessionView: View {
         .background(Color.apexBackground.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    if remaining == nil { remaining = budget; timedUp = false } else { remaining = nil; timedUp = false }
+                } label: {
+                    Image(systemName: remaining == nil ? "stopwatch" : "stopwatch.fill")
+                }
+            }
+        }
+        .onReceive(tick) { _ in
+            guard let r = remaining, r > 0 else {
+                if remaining == 0 { timedUp = true }
+                return
+            }
+            remaining = r - 1
+            if remaining == 0 { timedUp = true }
+        }
+    }
+
+    private func timeText(_ s: Int) -> String {
+        String(format: "限时 %d:%02d", s / 60, s % 60)
     }
 }
 
@@ -50,6 +96,17 @@ struct ProblemCard: View {
                 TagChip(text: problem.topic.name, color: problem.topic.color)
                 if let w = problem.weapon { TagChip(text: w.name, color: .apexGold) }
             }
+            HStack(spacing: 6) {
+                metaChip(problem.resolvedExamType.rawValue, "doc.text.magnifyingglass")
+                metaChip(problem.resolvedDifficulty.rawValue, "gauge.with.dots.needle.33percent")
+                metaChip("\(problem.resolvedEstimatedMinutes) 分钟", "timer")
+            }
+            if !problem.resolvedKnowledgeTags.isEmpty {
+                Text(problem.resolvedKnowledgeTags.prefix(4).joined(separator: " · "))
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .lineLimit(2)
+            }
             Text(problem.content).font(.body).fixedSize(horizontal: false, vertical: true)
 
             if problem.isObjective {
@@ -60,6 +117,16 @@ struct ProblemCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+    }
+
+    private func metaChip(_ text: String, _ icon: String) -> some View {
+        Label(text, systemImage: icon)
+            .font(.caption2.weight(.semibold))
+            .foregroundColor(.secondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Color.apexBackground)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.chip))
     }
 }
 

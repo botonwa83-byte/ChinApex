@@ -46,6 +46,7 @@ struct MainTabView: View {
     @State private var demoClassical = ProcessInfo.processInfo.arguments.contains("-demoClassical")
     @State private var demoCouplet = ProcessInfo.processInfo.arguments.contains("-demoCouplet")
     @State private var demoIdiom = ProcessInfo.processInfo.arguments.contains("-demoIdiom")
+    @State private var demoEvidence = ProcessInfo.processInfo.arguments.contains("-demoEvidence")
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -97,6 +98,9 @@ struct MainTabView: View {
         }
         .fullScreenCover(isPresented: $demoIdiom) {
             if let c = IdiomData.chains.first { NavigationStack { IdiomChainGameView(chain: c) } }
+        }
+        .fullScreenCover(isPresented: $demoEvidence) {
+            if let p = EvidenceData.all.first { NavigationStack { EvidenceLocateView(passage: p) } }
         }
     }
 }
@@ -161,6 +165,12 @@ struct MoreView: View {
                     }
                     NavigationLink { DiagnosisView() } label: {
                         Label("学情诊断 · 找薄弱", systemImage: "chart.bar.xaxis")
+                    }
+                    NavigationLink { EvidenceTrainingView() } label: {
+                        Label("原文定位 · 答案就在原文", systemImage: "doc.text.magnifyingglass")
+                    }
+                    NavigationLink { ExamTipsView() } label: {
+                        Label("考场锦囊 · 临场铁律", systemImage: "checkmark.shield")
                     }
                     NavigationLink { ErrorBookView() } label: {
                         HStack {
@@ -266,31 +276,107 @@ struct ScoringHallView: View {
 struct ErrorBookView: View {
     @ObservedObject private var progress = ProgressManager.shared
     private var problems: [ChineseProblem] { progress.errorProblems(from: ProblemBank.all) }
+    private var ranking: [(trap: TrapType, count: Int)] { progress.trapRanking() }
 
     var body: some View {
         Group {
             if problems.isEmpty {
                 ContentUnavailableViewCompat(title: "还没有错题",
                                              systemImage: "checkmark.seal",
-                                             description: "答错或自评未达标的题会自动收录，便于针对采分点复盘。")
+                                             description: "答错或自评未达标的题会自动收录。给每道错题标上「命题陷阱」，复盘时只看陷阱，提分最快。")
             } else {
-                List(problems) { p in
-                    NavigationLink {
-                        ScrollView { ProblemCard(problem: p).padding(Spacing.xl).readableWidth() }
-                            .background(Color.apexBackground.ignoresSafeArea())
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(p.content).font(.subheadline).lineLimit(2)
-                            HStack(spacing: 6) {
-                                TagChip(text: p.stage.shortTitle, color: p.stage.color)
-                                TagChip(text: p.topic.name, color: p.topic.color)
+                List {
+                    if !ranking.isEmpty {
+                        Section("高发陷阱榜") {
+                            ForEach(ranking, id: \.trap) { item in
+                                HStack {
+                                    Label(item.trap.rawValue, systemImage: item.trap.icon)
+                                        .font(.subheadline)
+                                    Spacer()
+                                    Text("\(item.count) 次").font(.caption.bold()).foregroundColor(.apexLava)
+                                }
                             }
-                        }.padding(.vertical, 2)
+                        }
+                    }
+                    Section("错题 · 点开标注陷阱") {
+                        ForEach(problems) { p in
+                            NavigationLink { ErrorDetailView(problem: p) } label: { errorRow(p) }
+                        }
                     }
                 }
             }
         }
         .navigationTitle("错题本")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func errorRow(_ p: ChineseProblem) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(p.content).font(.subheadline).lineLimit(2)
+            HStack(spacing: 6) {
+                TagChip(text: p.topic.name, color: p.topic.color)
+                if let t = progress.trap(for: p.id) {
+                    TagChip(text: t.rawValue, color: .apexLava)
+                } else {
+                    Text("未标陷阱").font(AppFont.chip).foregroundColor(.secondary)
+                }
+            }
+        }.padding(.vertical, 2)
+    }
+}
+
+// MARK: - 错题详情（复盘 + 陷阱归因）
+
+struct ErrorDetailView: View {
+    let problem: ChineseProblem
+    @ObservedObject private var progress = ProgressManager.shared
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                ProblemCard(problem: problem)
+
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    SectionHeader(title: "这道题踩了什么陷阱？", systemImage: "scope", accent: .apexLava)
+                    Text("只记陷阱，不抄全题——下次见到同类陷阱就能躲开。")
+                        .font(.caption).foregroundColor(.secondary)
+                    let cur = progress.trap(for: problem.id)
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Spacing.sm) {
+                        ForEach(TrapType.allCases) { t in
+                            trapChip(t, selected: cur == t)
+                        }
+                    }
+                    if let cur {
+                        Label(cur.hint, systemImage: "lightbulb")
+                            .font(.caption).foregroundColor(.secondary)
+                            .padding(.top, 2)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardSurface()
+            }
+            .padding(Spacing.xl)
+            .readableWidth()
+        }
+        .background(Color.apexBackground.ignoresSafeArea())
+        .navigationTitle("错题复盘")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func trapChip(_ t: TrapType, selected: Bool) -> some View {
+        Button {
+            progress.setTrap(selected ? nil : t, for: problem.id)
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: t.icon).font(.caption2)
+                Text(t.rawValue).font(.caption)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .foregroundColor(selected ? .white : .primary)
+            .background(selected ? Color.apexLava : Color.apexCardSurface)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.chip))
+        }
+        .buttonStyle(.plain)
     }
 }

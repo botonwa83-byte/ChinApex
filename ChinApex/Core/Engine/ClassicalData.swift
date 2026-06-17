@@ -279,6 +279,129 @@ enum ClassicalData {
             ClassicalSense(id: "lian2", meaning: "可爱(「可怜」古义)", example: "自名秦罗敷，可怜体无比", source: "《陌上桑》"),
             ClassicalSense(id: "lian3", meaning: "可惜、可叹(「可怜」古义)", example: "可怜九月初三夜，露似真珠月似弓", source: "《暮江吟》"),
         ], examNote: "「怜」古义多为「疼爱 / 可爱」；「可怜」常非「可悲」，须据语境辨。"),
+
+        // —— 第五批新增高频实词（向 120 实词推进）——
+        ClassicalWord(id: "cw_bei_double", word: "倍", category: "实词", senses: [
+            ClassicalSense(id: "beid1", meaning: "通「背」，背弃、违背", example: "愿伯具言臣之不敢倍德也", source: "《鸿门宴》"),
+            ClassicalSense(id: "beid2", meaning: "加倍、更加", example: "每逢佳节倍思亲", source: "《九月九日忆山东兄弟》"),
+        ], examNote: "通「背」(背弃)是难点，勿一律译「加倍」。"),
+        ClassicalWord(id: "cw_cha", word: "察", category: "实词", senses: [
+            ClassicalSense(id: "cha1", meaning: "观察、看清", example: "徐而察之，则山下皆石穴罅", source: "《石钟山记》"),
+            ClassicalSense(id: "cha2", meaning: "考察、了解（明察）", example: "小大之狱，虽不能察，必以情", source: "《曹刿论战》"),
+            ClassicalSense(id: "cha3", meaning: "考察后推举（察举）", example: "前太守臣逵察臣孝廉", source: "《陈情表》"),
+        ], examNote: "「察孝廉」指考察推举人才，是古代选官制度用语。"),
+        ClassicalWord(id: "cw_chao", word: "朝", category: "实词", senses: [
+            ClassicalSense(id: "chao1", meaning: "zhāo，早晨", example: "朝辞白帝彩云间", source: "《早发白帝城》"),
+            ClassicalSense(id: "chao2", meaning: "cháo，朝廷", example: "于是入朝见威王", source: "《邹忌讽齐王纳谏》"),
+            ClassicalSense(id: "chao3", meaning: "cháo，朝见、（使）来朝", example: "序八州而朝同列", source: "《过秦论》"),
+        ], examNote: "读音随义变；「朝同列」是使动「使……来朝」。"),
+        ClassicalWord(id: "cw_ceng", word: "曾", category: "实词", senses: [
+            ClassicalSense(id: "ceng1", meaning: "céng，曾经", example: "同是天涯沦落人，相逢何必曾相识", source: "《琵琶行》"),
+            ClassicalSense(id: "ceng2", meaning: "zēng，竟、简直（「曾不」＝竟然不）", example: "曾不能毁山之一毛", source: "《愚公移山》"),
+            ClassicalSense(id: "ceng3", meaning: "zēng，通「增」，增加", example: "曾益其所不能", source: "《生于忧患，死于安乐》"),
+        ], examNote: "「曾不」(竟然不)、通「增」是难点。"),
+        ClassicalWord(id: "cw_cheng_v", word: "乘", category: "实词", senses: [
+            ClassicalSense(id: "cheng1", meaning: "chéng，驾、坐", example: "乘犊车，从吏卒", source: "《赤壁之战》"),
+            ClassicalSense(id: "cheng2", meaning: "chéng，趁着、凭借", example: "因利乘便，宰割天下", source: "《过秦论》"),
+            ClassicalSense(id: "cheng3", meaning: "shèng，量词，一车四马为一乘", example: "致万乘之势", source: "《过秦论》"),
+        ], examNote: "作量词读 shèng，「万乘」极言兵车之多。"),
+        ClassicalWord(id: "cw_cheng_a", word: "诚", category: "实词", senses: [
+            ClassicalSense(id: "cheng_a1", meaning: "真心、诚意", example: "帝感其诚", source: "《愚公移山》"),
+            ClassicalSense(id: "cheng_a2", meaning: "确实、的确", example: "此诚危急存亡之秋也", source: "《出师表》"),
+            ClassicalSense(id: "cheng_a3", meaning: "如果、果真（表假设）", example: "诚能见可欲，则思知足以自戒", source: "《谏太宗十思疏》"),
+        ], examNote: "表假设「如果」是难点，勿一律译「诚心」。"),
+        ClassicalWord(id: "cw_cong", word: "从", category: "实词", senses: [
+            ClassicalSense(id: "cong1", meaning: "跟随；使……跟随（率领）", example: "沛公旦日从百余骑来见项王", source: "《鸿门宴》"),
+            ClassicalSense(id: "cong2", meaning: "听从、依顺", example: "民弗从也", source: "《曹刿论战》"),
+            ClassicalSense(id: "cong3", meaning: "参与、从事", example: "弟走从军阿姨死", source: "《琵琶行》"),
+        ], examNote: "「从百余骑」是使动「使……跟从」(率领)。"),
+        ClassicalWord(id: "cw_dai", word: "殆", category: "实词", senses: [
+            ClassicalSense(id: "dai1", meaning: "危险", example: "知己知彼，百战不殆", source: "《孙子兵法》"),
+            ClassicalSense(id: "dai2", meaning: "疑惑（一说精神疲倦）", example: "思而不学则殆", source: "《论语》"),
+            ClassicalSense(id: "dai3", meaning: "大概、几乎、恐怕", example: "郦元之所见闻，殆与余同", source: "《石钟山记》"),
+        ], examNote: "作「大概」(表推测)与「危险」是常考义。"),
+        ClassicalWord(id: "cw_de", word: "得", category: "实词", senses: [
+            ClassicalSense(id: "de1", meaning: "得到、获得", example: "二者不可得兼", source: "《鱼我所欲也》"),
+            ClassicalSense(id: "de2", meaning: "能够、可以", example: "沛公军霸上，未得与项羽相见", source: "《鸿门宴》"),
+            ClassicalSense(id: "de3", meaning: "通「德」，感恩、感激", example: "所识穷乏者得我与", source: "《鱼我所欲也》"),
+            ClassicalSense(id: "de4", meaning: "对、正确、得当", example: "此言得之", source: "《六国论》"),
+        ], examNote: "通「德」(感激)、「得之」(对、正确)是难点。"),
+        ClassicalWord(id: "cw_fei", word: "非", category: "实词", senses: [
+            ClassicalSense(id: "fei1", meaning: "不是", example: "人非生而知之者", source: "《师说》"),
+            ClassicalSense(id: "fei2", meaning: "责备、认为……不对（意动）", example: "是己而非人，俗之同病", source: "《问说》"),
+            ClassicalSense(id: "fei3", meaning: "副词，不（加在动词前）", example: "登高而招，臂非加长也", source: "《劝学》"),
+        ], examNote: "「非人」(认为别人不对，意动用法)易误。"),
+        ClassicalWord(id: "cw_gai", word: "盖", category: "实词", senses: [
+            ClassicalSense(id: "gai1", meaning: "遮盖；车盖", example: "日初出大如车盖", source: "《两小儿辩日》"),
+            ClassicalSense(id: "gai2", meaning: "副词，表推测，大概、原来是", example: "盖余所至，比好游者尚不能十一", source: "《游褒禅山记》"),
+            ClassicalSense(id: "gai3", meaning: "连词，承上文说明原因，因为", example: "盖追先帝之殊遇，欲报之于陛下也", source: "《出师表》"),
+        ], examNote: "句首「盖」多表推测或承上说明原因，一般不实译。"),
+        ClassicalWord(id: "cw_hen", word: "恨", category: "实词", senses: [
+            ClassicalSense(id: "hen1", meaning: "遗憾、不满（古义，程度轻）", example: "未尝不叹息痛恨于桓、灵也", source: "《出师表》"),
+            ClassicalSense(id: "hen2", meaning: "怨恨", example: "商女不知亡国恨", source: "《泊秦淮》"),
+        ], examNote: "古义「恨」多指「遗憾」，「痛恨」＝痛心遗憾，非今义「极恨」。"),
+        ClassicalWord(id: "cw_huo", word: "或", category: "实词", senses: [
+            ClassicalSense(id: "huo1", meaning: "有的人、有时（无定代词）", example: "或师焉，或不焉", source: "《师说》"),
+            ClassicalSense(id: "huo2", meaning: "也许、或许", example: "当与秦相较，或未易量", source: "《六国论》"),
+            ClassicalSense(id: "huo3", meaning: "通「惑」，迷惑", example: "无或乎王之不智也", source: "《孟子》"),
+        ], examNote: "「有的(人)」最常见；通「惑」是难点。"),
+        ClassicalWord(id: "cw_ji_v", word: "即", category: "实词", senses: [
+            ClassicalSense(id: "ji_v1", meaning: "就、便、立即", example: "项伯即入见沛公", source: "《鸿门宴》"),
+            ClassicalSense(id: "ji_v2", meaning: "就是", example: "闻鸡鸣，即起", source: "《李愬雪夜入蔡州》"),
+            ClassicalSense(id: "ji_v3", meaning: "靠近、走近", example: "匪来贸丝，来即我谋", source: "《氓》"),
+            ClassicalSense(id: "ji_v4", meaning: "如果、即使（表假设）", example: "即不忍其觳觫", source: "《齐桓晋文之事》"),
+        ], examNote: "「来即我谋」(靠近)、表假设是难点。"),
+        ClassicalWord(id: "cw_ji_a", word: "既", category: "实词", senses: [
+            ClassicalSense(id: "ji_a1", meaning: "已经；……以后", example: "既克，公问其故", source: "《曹刿论战》"),
+            ClassicalSense(id: "ji_a2", meaning: "尽、完", example: "言未既", source: "《柳毅传》"),
+            ClassicalSense(id: "ji_a3", meaning: "既然", example: "既来之，则安之", source: "《论语》"),
+        ], examNote: "「既」＋动词表「……之后」；「既……且/又」表并列。"),
+        ClassicalWord(id: "cw_jie", word: "解", category: "实词", senses: [
+            ClassicalSense(id: "jie1", meaning: "剖开、分割（本义）", example: "庖丁为文惠君解牛", source: "《庖丁解牛》"),
+            ClassicalSense(id: "jie2", meaning: "解开、解除", example: "今有一言，可以解燕国之患", source: "《荆轲刺秦王》"),
+            ClassicalSense(id: "jie3", meaning: "理解、懂得", example: "惑而不从师，其为惑也终不解矣", source: "《师说》"),
+        ], examNote: "本义「剖牛」，引申「解除/理解」。"),
+        ClassicalWord(id: "cw_lei", word: "类", category: "实词", senses: [
+            ClassicalSense(id: "lei1", meaning: "种类；事例", example: "举类迩而见义远", source: "《屈原列传》"),
+            ClassicalSense(id: "lei2", meaning: "类似、像", example: "中绘殿阁，类兰若", source: "《促织》"),
+            ClassicalSense(id: "lei3", meaning: "大都、大抵", example: "近岁风俗尤多奢靡，走卒类士服", source: "《训俭示康》"),
+        ], examNote: "「类」作「像/事例/大抵」常考。"),
+        ClassicalWord(id: "cw_mo", word: "莫", category: "实词", senses: [
+            ClassicalSense(id: "mo1", meaning: "没有谁、没有什么（无定代词）", example: "曰：不可，直不百步耳，是亦走也", source: "《寡人之于国也》"),
+            ClassicalSense(id: "mo2", meaning: "不要", example: "莫愁前路无知己", source: "《别董大》"),
+            ClassicalSense(id: "mo3", meaning: "通「暮」，傍晚", example: "莫春者，春服既成", source: "《子路曾皙冉有公西华侍坐》"),
+        ], examNote: "作「没有谁」(否定代词)与通「暮」是要点。"),
+        ClassicalWord(id: "cw_qiong", word: "穷", category: "实词", senses: [
+            ClassicalSense(id: "qiong1", meaning: "困窘、不得志（与「达」相对）", example: "穷则独善其身，达则兼济天下", source: "《孟子》"),
+            ClassicalSense(id: "qiong2", meaning: "穷尽、尽头", example: "而不知其所穷", source: "《赤壁赋》"),
+            ClassicalSense(id: "qiong3", meaning: "走到尽头、穷究", example: "复前行，欲穷其林", source: "《桃花源记》"),
+        ], examNote: "「穷」指「不得志/困厄」，非今义「贫穷」。"),
+        ClassicalWord(id: "cw_qu", word: "去", category: "实词", senses: [
+            ClassicalSense(id: "qu1", meaning: "离开（古今相反）", example: "去国怀乡，忧谗畏讥", source: "《岳阳楼记》"),
+            ClassicalSense(id: "qu2", meaning: "距离", example: "西蜀之去南海，不知几千里也", source: "《为学》"),
+            ClassicalSense(id: "qu3", meaning: "除掉、去掉", example: "为汉家除残去秽", source: "《赤壁之战》"),
+        ], examNote: "古义「离开」与今义「前往」相反，是常考点。"),
+        ClassicalWord(id: "cw_qing", word: "请", category: "实词", senses: [
+            ClassicalSense(id: "qing1", meaning: "请求", example: "臣请完璧归赵", source: "《廉颇蔺相如列传》"),
+            ClassicalSense(id: "qing2", meaning: "请允许我（谦辞）", example: "君不如肉袒伏斧质请罪", source: "《廉颇蔺相如列传》"),
+            ClassicalSense(id: "qing3", meaning: "谒见、拜访", example: "公子闻之，往请，欲厚遗之", source: "《信陵君窃符救赵》"),
+        ], examNote: "「请＋动词」常是「请允许我做某事」。"),
+        ClassicalWord(id: "cw_sheng_v", word: "胜", category: "实词", senses: [
+            ClassicalSense(id: "sheng_v1", meaning: "shèng，胜利、战胜", example: "终不能加胜于赵", source: "《廉颇蔺相如列传》"),
+            ClassicalSense(id: "sheng_v2", meaning: "shèng，超过、胜过", example: "此时无声胜有声", source: "《琵琶行》"),
+            ClassicalSense(id: "sheng_v3", meaning: "shēng，尽", example: "刑人如恐不胜", source: "《鸿门宴》"),
+            ClassicalSense(id: "sheng_v4", meaning: "shèng，优美的（胜景）", example: "予观夫巴陵胜状", source: "《岳阳楼记》"),
+        ], examNote: "「不胜」(shēng，尽)、「胜状」(美景)常考。"),
+        ClassicalWord(id: "cw_shi_v", word: "识", category: "实词", senses: [
+            ClassicalSense(id: "shi_v1", meaning: "shí，知道、认识", example: "相逢何必曾相识", source: "《琵琶行》"),
+            ClassicalSense(id: "shi_v2", meaning: "zhì，通「志」，记住", example: "默而识之", source: "《论语》"),
+            ClassicalSense(id: "shi_v3", meaning: "zhì，标记、记号", example: "公拆袄，出珠授之，封识宛然", source: "《记王忠肃公翱事》"),
+        ], examNote: "通「志」(记住)读 zhì，是难点。"),
+        ClassicalWord(id: "cw_qian", word: "迁", category: "实词", senses: [
+            ClassicalSense(id: "qian1", meaning: "调动官职（升迁或贬谪）", example: "迁客骚人，多会于此", source: "《岳阳楼记》"),
+            ClassicalSense(id: "qian2", meaning: "升迁、升任", example: "再迁为太史令", source: "《张衡传》"),
+            ClassicalSense(id: "qian3", meaning: "迁移、变迁", example: "战、守、迁皆不及施", source: "《〈指南录〉后序》"),
+        ], examNote: "「左迁」是贬官，「迁」亦可指升迁，须据语境辨。"),
     ]
 
     // 文言对译·逐字解谜（每句揭示句式 / 活用 / 通假，直通翻译采分点）
