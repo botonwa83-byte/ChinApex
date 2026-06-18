@@ -17,6 +17,7 @@ struct AscentPathView: View {
                     if !purchase.isUnlocked { unlockBanner }
                     dashboard
                     dailyPlanCard
+                    compositionFocusSection
                     quickAccessSection
                     ForEach(nodes) { node in
                         nodeLink(node)
@@ -47,6 +48,66 @@ struct AscentPathView: View {
         .cardSurface()
     }
 
+    // MARK: 作文首页重点入口
+
+    private var compositionFocusSection: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            SectionHeader(title: "作文提分主线", systemImage: "square.and.pencil", accent: .stageSenior)
+            NavigationLink { CompositionWorkshopView() } label: {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    HStack(alignment: .top, spacing: Spacing.md) {
+                        Image(systemName: "pencil.and.outline")
+                            .font(.title2)
+                            .foregroundColor(.white)
+                            .frame(width: 46, height: 46)
+                            .background(Color.stageSenior)
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("作文工坊 · 从审题到成文")
+                                .font(.headline.weight(.black))
+                                .foregroundColor(.primary)
+                            Text("\(CompositionData.all.count) 道母题 · \(CompositionUpgradeData.all.count) 张升格卡 · \(EssayMaterialData.figures.count) 个人物素材 · \(CompositionAssemblyData.all.count) 套组装法")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+
+                    HStack(spacing: Spacing.sm) {
+                        miniStep("审题", "抓关键词", .apexStarBlue)
+                        miniStep("素材", "贴标签", .apexEmerald)
+                        miniStep("升格", "二改句", .apexLava)
+                        miniStep("成文", "组装法", .apexGold)
+                    }
+                }
+                .cardSurface()
+                .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(Color.stageSenior.opacity(0.35), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func miniStep(_ title: String, _ subtitle: String, _ color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(title)
+                .font(.caption.bold())
+                .foregroundColor(color)
+                .lineLimit(1)
+            Text(subtitle)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(color.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
+    }
+
     // MARK: 高频提分入口
 
     private var quickAccessSection: some View {
@@ -68,10 +129,10 @@ struct AscentPathView: View {
                                  color: .apexStarBlue)
                 }.buttonStyle(.plain)
 
-                NavigationLink { CompositionWorkshopView() } label: {
-                    shortcutCard(icon: "square.and.pencil",
-                                 title: "作文工坊",
-                                 subtitle: "审题 · 素材 · 升格",
+                NavigationLink { ScoringHallView() } label: {
+                    shortcutCard(icon: "eye.fill",
+                                 title: "采分殿堂",
+                                 subtitle: "\(MainLineData.nodes.compactMap(\.bossCaseId).count) 个阅卷战例",
                                  color: .apexLava)
                 }.buttonStyle(.plain)
 

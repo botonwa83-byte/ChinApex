@@ -227,6 +227,50 @@ enum EssayMaterialData {
             FigureFacet(id: "gusf_3", facet: "沉潜",
                 story: "长期隐身幕后攻关，把复杂工程一点点推向成熟。",
                 apply: "可论证：沉潜 / 工匠精神 / 不求虚名")
+        ]),
+        EssayFigure(id: "fg_wangxuan", name: "王选", title: "让汉字进入信息时代的人", facets: [
+            FigureFacet(id: "wangxuan_1", facet: "创新",
+                story: "他主持汉字激光照排系统研发，推动中文印刷告别铅与火、走向光与电。",
+                apply: "可论证：科技创新 / 传统与现代 / 文化传播"),
+            FigureFacet(id: "wangxuan_2", facet: "远见",
+                story: "面对技术路线选择，他敢于押注跨越式方案，为中文信息化开辟道路。",
+                apply: "可论证：远见 / 勇于选择 / 突破常规"),
+            FigureFacet(id: "wangxuan_3", facet: "团队",
+                story: "大型系统工程需要长期协作，他把个人才智融入团队攻关。",
+                apply: "可论证：合作 / 集体智慧 / 科技报国")
+        ]),
+        EssayFigure(id: "fg_dengqingming", name: "邓清明", title: "二十五年等待一次飞天的人", facets: [
+            FigureFacet(id: "dengqm_1", facet: "坚守",
+                story: "多年作为备份航天员坚持训练，直到终于圆梦太空。",
+                apply: "可论证：坚守 / 长期主义 / 不改初心"),
+            FigureFacet(id: "dengqm_2", facet: "沉潜",
+                story: "即使一次次与任务擦肩，他仍按最高标准准备下一次可能。",
+                apply: "可论证：沉潜 / 机会留给准备者 / 自我要求"),
+            FigureFacet(id: "dengqm_3", facet: "梦想",
+                story: "等待没有磨灭飞天梦想，反而让信念在岁月中更坚硬。",
+                apply: "可论证：梦想 / 时间考验 / 责任")
+        ]),
+        EssayFigure(id: "fg_wangjinxi", name: "王进喜", title: "把铁人精神立在荒原上的石油工人", facets: [
+            FigureFacet(id: "wangjx_1", facet: "拼搏",
+                story: "艰苦条件下，他带领工人攻坚会战，以硬骨头精神啃下难关。",
+                apply: "可论证：拼搏 / 艰苦奋斗 / 面对困难"),
+            FigureFacet(id: "wangjx_2", facet: "责任",
+                story: "把国家能源需要放在心上，把个人辛劳融入时代任务。",
+                apply: "可论证：责任 / 个人与时代 / 家国担当"),
+            FigureFacet(id: "wangjx_3", facet: "实干",
+                story: "铁人精神不是口号，而是一锹一铲、一日一夜的实干。",
+                apply: "可论证：实干 / 劳动精神 / 知行合一")
+        ]),
+        EssayFigure(id: "fg_xumengtao", name: "徐梦桃", title: "在雪道上一次次起跳的人", facets: [
+            FigureFacet(id: "xumt_1", facet: "坚持",
+                story: "经历伤病与失利，她仍一次次回到雪道，终于在冬奥赛场圆梦。",
+                apply: "可论证：坚持 / 失败与成长 / 体育精神"),
+            FigureFacet(id: "xumt_2", facet: "热爱",
+                story: "漫长训练与高风险动作背后，是对项目始终不减的热爱。",
+                apply: "可论证：热爱与责任 / 梦想 / 自我突破"),
+            FigureFacet(id: "xumt_3", facet: "突破",
+                story: "她在压力下完成高难度动作，把多年积累化成关键一跳。",
+                apply: "可论证：突破自我 / 厚积薄发 / 勇气")
         ])
     ]
 
@@ -371,6 +415,34 @@ enum EssayMaterialData {
             points: ["本土文化提供身份与底气。",
                      "世界视野带来开放与更新。",
                      "根系越深，对话越能自信而平等。"],
-            closing: "愿我们既能听见世界的回声，也不忘脚下土地的脉搏。")
+            closing: "愿我们既能听见世界的回声，也不忘脚下土地的脉搏。"),
+        EssaySkeleton(id: "sk_attention", topic: "注意力与深思",
+            thesis: "在信息浪潮中守住注意力，才能保住深度思考的能力。",
+            opening: "信息越密集，越需要我们主动守护一寸深思。",
+            points: ["海量信息拓宽视野，也容易切碎注意力。",
+                     "深度思考让信息从热闹变成真正的理解。",
+                     "主动筛选、停顿和追问，是信息时代的清醒。"],
+            closing: "愿我们在快速刷新的世界里，仍能把心安放到真正值得思考之处。"),
+        EssaySkeleton(id: "sk_root_wing", topic: "根与翼",
+            thesis: "有根方能飞得稳，有翼方能走得远。",
+            opening: "青年既需要扎根现实的根，也需要飞向远方的翼。",
+            points: ["根，是对现实、责任与来处的确认。",
+                     "翼，是对理想、探索与未来的奔赴。",
+                     "根与翼相互支撑，青春才既稳健又辽阔。"],
+            closing: "愿我们把根扎进生活深处，也把翅膀伸向更高远的天空。"),
+        EssaySkeleton(id: "sk_kind_boundary", topic: "善意与边界",
+            thesis: "成熟的善意，既有温度，也有分寸。",
+            opening: "帮助他人值得赞许，但真正的帮助从来离不开尊重。",
+            points: ["善意首先要看见他人的真实需要。",
+                     "边界让帮助不变成打扰，让热心不越过分寸。",
+                     "有边界的善意，才能更长久地抵达他人。"],
+            closing: "愿我们的热心不失温度，也不失尺度，在尊重中传递真正的善。"),
+        EssaySkeleton(id: "sk_compete_cooperate", topic: "竞争与合作",
+            thesis: "竞争让人向上，合作让人走远。",
+            opening: "成长路上既有赛道，也有同行者。",
+            points: ["良性竞争，为人标定更高的方向。",
+                     "真诚合作，让个体力量汇入共同目标。",
+                     "在竞争中砥砺自我，在合作中成就彼此。"],
+            closing: "愿我们既能在竞争中不懈奔跑，也能在合作中并肩抵达。")
     ]
 }

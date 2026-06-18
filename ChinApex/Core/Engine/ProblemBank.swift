@@ -254,6 +254,25 @@ enum ProblemBank {
             ["观点句 → 事例 → 分析回扣 → 小结", "事例 → 事例 → 事例 → 结束",
              "抒情 → 口号 → 抒情", "想到哪里写到哪里"], 0,
             "高考作文主体段要让阅卷人一眼看到观点与论证链条，A 最稳。"),
+        obj("cmp_s06", .senior, .composition, node: "n_comp_struct", weapon: .upgradeRubric,
+            "材料「根与翼」最适合的三段式结构是",
+            ["只写理想远大，不写现实基础", "根的价值 → 翼的价值 → 根与翼如何相成",
+             "先写名人故事，再写自己经历", "反复解释根和翼的字面意思"], 1,
+            "关系型/比喻型作文要先解两端，再写统一关系。B 的结构能避免只写一边。"),
+        subj("cmp_s07", .senior, .composition, node: "n_comp_struct", weapon: .upgradeRubric,
+             "请为论点「注意力需要主动守护」设计一个主体段提纲。（4 分）",
+             "主体段提纲要有观点句、解释、素材或现象、分析回扣。",
+             ScoringInsight(
+                referenceAnswer: "示例：观点句：注意力，是人在信息喧嚣中守住自我的能力。解释：海量信息会拓宽视野，也会切碎思考。素材/现象：短视频推送、消息提醒让人不断刷新。分析回扣：只有主动筛选和停顿，注意力才不会被外界牵着走。",
+                scoringPoints: [
+                    ScoringPoint(id: "cmp_s07_p1", points: 1.0, keyword: "观点句", hint: "是否先写清本段中心判断"),
+                    ScoringPoint(id: "cmp_s07_p2", points: 1.0, keyword: "解释注意力/信息喧嚣", hint: "是否解释核心概念关系"),
+                    ScoringPoint(id: "cmp_s07_p3", points: 1.0, keyword: "素材或现象", hint: "是否有可支撑观点的现象/素材"),
+                    ScoringPoint(id: "cmp_s07_p4", points: 1.0, keyword: "分析回扣", hint: "是否回扣主动守护注意力")
+                ],
+                template: "主体段：观点句 → 解释句 → 素材句 → 分析回扣",
+                graderNote: "只列素材不算提纲完整，关键是能看出论证链。",
+                commonTraps: ["只有例子没有观点", "观点和素材脱节"])),
 
         obj("cmp_u01", .senior, .composition, node: "n_comp_upgrade", weapon: .upgradeRubric,
             "把「理想很重要」升格，最好的一项是",
@@ -295,6 +314,19 @@ enum ProblemBank {
                 ],
                 template: "思辨升格：口号 → 关系判断 → 价值落点",
                 graderNote: "高分表达要从「该不该」推进到「二者是什么关系」。",
-                commonTraps: ["只喊口号", "没有关系判断"]))
+                commonTraps: ["只喊口号", "没有关系判断"])),
+        subj("cmp_u06", .senior, .composition, node: "n_comp_upgrade", weapon: .upgradeRubric,
+             "请把「竞争和合作都很重要」升格为更有文采和思辨的观点句。（3 分）",
+             "升格要同时保留竞争、合作，并写出二者不同价值。",
+             ScoringInsight(
+                referenceAnswer: "示例：竞争让人看见高度，合作让人抵达远方；在相竞而上的砥砺中，也在相携而行的协作中，个体才能真正成长。",
+                scoringPoints: [
+                    ScoringPoint(id: "cmp_u06_p1", points: 1.0, keyword: "竞争", hint: "是否保留竞争的价值"),
+                    ScoringPoint(id: "cmp_u06_p2", points: 1.0, keyword: "合作", hint: "是否保留合作的价值"),
+                    ScoringPoint(id: "cmp_u06_p3", points: 1.0, keyword: "关系/文采", hint: "是否写出二者关系并有凝练表达")
+                ],
+                template: "二元升格：A 让……，B 让……；二者共同……",
+                graderNote: "只说都重要不够，要写出各自功能和统一方向。",
+                commonTraps: ["只写竞争", "只写合作", "空喊重要"]))
     ]
 }

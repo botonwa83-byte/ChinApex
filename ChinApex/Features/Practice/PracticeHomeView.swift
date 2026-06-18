@@ -66,7 +66,9 @@ struct PracticeHomeView: View {
     private func topicCard(_ t: ChineseTopic) -> some View {
         let ps = problems(t)
         NavigationLink {
-            if ps.isEmpty {
+            if t == .composition {
+                CompositionPracticeHubView(problems: ps)
+            } else if ps.isEmpty {
                 ContentUnavailableViewCompat(title: "\(t.name) 题目即将上线",
                                              systemImage: t.icon,
                                              description: "本板块正在补充题目，敬请期待。")
@@ -77,8 +79,9 @@ struct PracticeHomeView: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Image(systemName: t.icon).font(.title2).foregroundColor(t.color)
                 Text(t.name).font(AppFont.cardTitle).foregroundColor(.primary)
-                Text(ps.isEmpty ? "即将上线" : "\(ps.count) 题")
+                Text(topicSubtitle(t, count: ps.count))
                     .font(.caption).foregroundColor(.secondary)
+                    .lineLimit(2)
                 if let hint = mainLineHint(t) {
                     Text(hint).font(.caption2).foregroundColor(t.color.opacity(0.9))
                 }
@@ -87,5 +90,111 @@ struct PracticeHomeView: View {
             .cardSurface(padding: Spacing.lg)
         }
         .buttonStyle(.plain)
+    }
+
+    private func topicSubtitle(_ topic: ChineseTopic, count: Int) -> String {
+        if topic == .composition {
+            return "\(count) 道专项小题 + 完整作文工坊"
+        }
+        return count == 0 ? "即将上线" : "\(count) 题"
+    }
+}
+
+// MARK: - 作文专项枢纽
+
+struct CompositionPracticeHubView: View {
+    let problems: [ChineseProblem]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    SectionHeader(title: "作文不是只有小题", systemImage: "square.and.pencil", accent: .stageSenior)
+                    Text("这里把题型场的作文专项小题，和完整作文工坊的审题、素材、升格、组装法连在一起。")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .cardSurface()
+
+                NavigationLink { CompositionWorkshopView() } label: {
+                    hubCard(icon: "pencil.and.outline",
+                            title: "进入完整作文工坊",
+                            subtitle: "\(CompositionData.all.count) 道母题 · \(CompositionUpgradeData.all.count) 张升格卡 · \(EssayMaterialData.figures.count) 人素材 · \(CompositionAssemblyData.all.count) 套组装法",
+                            color: .stageSenior)
+                }
+                .buttonStyle(.plain)
+
+                if !problems.isEmpty {
+                    NavigationLink { ProblemSessionView(problems: problems, title: "作文 · 专项小题") } label: {
+                        hubCard(icon: "checklist",
+                                title: "刷作文专项小题",
+                                subtitle: "\(problems.count) 题：审题立意、结构素材、语言升格",
+                                color: .apexLava)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    SectionHeader(title: "完整练习链路", systemImage: "point.3.connected.trianglepath.dotted", accent: .apexEmerald)
+                    chainRow("1", "审题立意", "\(CompositionData.all.count) 道材料母题，先抓关键词和限制条件", .apexStarBlue)
+                    chainRow("2", "素材骨架", "\(EssayMaterialData.figures.count) 个人物素材、\(EssayMaterialData.skeletons.count) 套范文骨架", .apexEmerald)
+                    chainRow("3", "语言升格", "\(CompositionUpgradeData.all.count) 张前后对照卡，练可提分的句子零件", .apexLava)
+                    chainRow("4", "考场组装", "\(CompositionAssemblyData.all.count) 套模板，把零件组装成完整文章", .apexGold)
+                }
+                .cardSurface()
+            }
+            .padding(Spacing.xl)
+            .readableWidth()
+        }
+        .background(Color.apexBackground.ignoresSafeArea())
+        .navigationTitle("作文专项")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func hubCard(icon: String, title: String, subtitle: String, color: Color) -> some View {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundColor(color)
+                .frame(width: 42, height: 42)
+                .background(color.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(AppFont.cardTitle)
+                    .foregroundColor(.primary)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .cardSurface(padding: Spacing.lg)
+        .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(color.opacity(0.3), lineWidth: 1))
+    }
+
+    private func chainRow(_ index: String, _ title: String, _ detail: String, _ color: Color) -> some View {
+        HStack(alignment: .top, spacing: Spacing.sm) {
+            Text(index)
+                .font(AppFont.chip)
+                .foregroundColor(.white)
+                .frame(width: 24, height: 24)
+                .background(color)
+                .clipShape(Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundColor(.primary)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }

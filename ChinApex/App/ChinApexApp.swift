@@ -63,7 +63,7 @@ struct MainTabView: View {
                 .tag(2)
 
             MoreView()
-                .tabItem { Label("更多", systemImage: "ellipsis.circle") }
+                .tabItem { Label("宝藏", systemImage: "sparkles") }
                 .tag(3)
         }
         .tint(.apexLava)
@@ -117,109 +117,159 @@ struct MoreView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.lg) {
                 if !purchase.isUnlocked {
-                    Section {
-                        Button { showPaywall = true } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "crown.fill")
-                                    .font(.title3)
-                                    .foregroundColor(.apexGold)
-                                    .frame(width: 34, height: 34)
-                                    .background(Color.apexGold.opacity(0.12))
-                                    .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("解锁完整版").font(.headline).foregroundColor(.primary)
-                                    Text("全 \(MainLineData.nodes.count) 关 · 采分 · 阅读 · 作文 · 文言诗歌，一次买断")
-                                        .font(.caption).foregroundColor(.secondary)
-                                        .lineLimit(2)
-                                }
-                                Spacer()
-                                Text(purchase.product?.displayPrice ?? "¥22")
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundColor(.apexLava)
-                                Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                    unlockTreasureCard
+                }
+
+                    treasureSection("核心提分", icon: "bolt.fill", color: .apexLava) {
+                        NavigationLink { ScoringHallView() } label: {
+                            treasureCard("eye.fill", .apexLava, "采分殿堂", "阅卷人之眼，拆开主观题采分点")
+                        }
+                        NavigationLink { CompositionWorkshopView() } label: {
+                            treasureCard("square.and.pencil", .stageSenior, "作文工坊", "\(CompositionData.all.count) 题 · \(CompositionUpgradeData.all.count) 升格卡 · 组装法")
+                        }
+                        NavigationLink { EvidenceTrainingView() } label: {
+                            treasureCard("doc.text.magnifyingglass", .apexStarBlue, "原文定位", "完整阅读题组 + 答案出处训练")
+                        }
+                        NavigationLink { ExamTipsView() } label: {
+                            treasureCard("checkmark.shield", .apexGold, "考场锦囊", "时间分配、作文应急、临场铁律")
+                        }
+                    }
+
+                    treasureSection("创作表达", icon: "leaf.fill", color: .apexEmerald) {
+                        NavigationLink { CreationSeedListView() } label: {
+                            treasureCard("leaf", .apexEmerald, "创作种子", "仿写、续写、扩写，把读到的变成会写的")
+                        }
+                        NavigationLink { PoemSceneListView() } label: {
+                            treasureCard("scroll", .apexMystery, "诗境穿越", "走进名篇场景，理解背后的情感与考点")
+                        }
+                    }
+
+                    treasureSection("发现探索", icon: "books.vertical.fill", color: .apexStarBlue) {
+                        NavigationLink { ClassicalDecodeView() } label: {
+                            treasureCard("character.book.closed", .apexMystery, "文言解码", "实词虚词、句子对译、文化常识")
+                        }
+                        NavigationLink { GiantsView() } label: {
+                            treasureCard("person.3.fill", .apexLava, "语文巨人", "作者、时代、作品气质串起来")
+                        }
+                        NavigationLink { StoryVaultView() } label: {
+                            treasureCard("books.vertical", .apexGold, "诗心文胆档案馆", "典故故事和考点钩子")
+                        }
+                    }
+
+                    treasureSection("我的练习", icon: "brain.head.profile", color: .apexGold) {
+                        NavigationLink { ReviewView() } label: {
+                            treasureCard("brain.head.profile", .apexGold, "智能复习", dueSubtitle)
+                        }
+                        NavigationLink { DiagnosisView() } label: {
+                            treasureCard("chart.bar.xaxis", .apexStarBlue, "学情诊断", "按题型和知识标签找薄弱点")
+                        }
+                        NavigationLink { ErrorBookView() } label: {
+                            treasureCard("exclamationmark.triangle", .apexLava, "错题本", errorSubtitle)
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: Spacing.md) {
+                        SectionHeader(title: "外观", systemImage: "paintbrush", accent: .apexEmerald)
+                        Picker(selection: $appearance.preference) {
+                            ForEach(AppearancePreference.allCases) { pref in
+                                Label(pref.label, systemImage: pref.icon).tag(pref)
                             }
-                            .padding(.vertical, 4)
+                        } label: {
+                            Label("显示模式", systemImage: "paintbrush")
                         }
+                        .pickerStyle(.navigationLink)
+                        .padding(Spacing.md)
+                        .background(Color.apexCardSurface)
+                        .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
                     }
                 }
-
-                Section("灵魂") {
-                    NavigationLink { PoemSceneListView() } label: {
-                        Label("诗境·穿越 · 走进名篇", systemImage: "scroll")
-                    }
-                    NavigationLink { ScoringHallView() } label: {
-                        Label("采分殿堂 · 阅卷人之眼", systemImage: "eye")
-                    }
-                    NavigationLink { CompositionWorkshopView() } label: {
-                        Label("作文工坊 · 升格量表", systemImage: "square.and.pencil")
-                    }
-                    NavigationLink { CreationSeedListView() } label: {
-                        Label("创作种子 · 仿写续写扩写", systemImage: "leaf")
-                    }
-                }
-
-                Section("我的练习") {
-                    NavigationLink { ReviewView() } label: {
-                        HStack {
-                            Label("智能复习", systemImage: "brain.head.profile")
-                            Spacer()
-                            if ReviewScheduler.shared.dueCount > 0 {
-                                Text("\(ReviewScheduler.shared.dueCount)").font(AppFont.chip).foregroundColor(.white)
-                                    .padding(.horizontal, 7).padding(.vertical, 2)
-                                    .background(Color.apexLava).clipShape(Capsule())
-                            }
-                        }
-                    }
-                    NavigationLink { DiagnosisView() } label: {
-                        Label("学情诊断 · 找薄弱", systemImage: "chart.bar.xaxis")
-                    }
-                    NavigationLink { EvidenceTrainingView() } label: {
-                        Label("原文定位 · 答案就在原文", systemImage: "doc.text.magnifyingglass")
-                    }
-                    NavigationLink { ExamTipsView() } label: {
-                        Label("考场锦囊 · 临场铁律", systemImage: "checkmark.shield")
-                    }
-                    NavigationLink { ErrorBookView() } label: {
-                        HStack {
-                            Label("错题本 · 采分点错因", systemImage: "exclamationmark.triangle")
-                            Spacer()
-                            if errorCount > 0 {
-                                Text("\(errorCount)").font(AppFont.chip).foregroundColor(.white)
-                                    .padding(.horizontal, 7).padding(.vertical, 2)
-                                    .background(Color.apexLava).clipShape(Capsule())
-                            }
-                        }
-                    }
-                }
-
-                Section("语文发现") {
-                    NavigationLink { ClassicalDecodeView() } label: {
-                        Label("文言解码 · 实词虚词闯关", systemImage: "character.book.closed")
-                    }
-                    NavigationLink { GiantsView() } label: {
-                        Label("语文巨人", systemImage: "person.3.fill")
-                    }
-                    NavigationLink { StoryVaultView() } label: {
-                        Label("诗心文胆档案馆", systemImage: "books.vertical")
-                    }
-                }
-
-                Section("外观") {
-                    Picker(selection: $appearance.preference) {
-                        ForEach(AppearancePreference.allCases) { pref in
-                            Label(pref.label, systemImage: pref.icon).tag(pref)
-                        }
-                    } label: {
-                        Label("显示模式", systemImage: "paintbrush")
-                    }
-                }
-
+                .padding(Spacing.xl)
+                .readableWidth()
             }
-            .navigationTitle("更多")
+            .background(Color.apexBackground.ignoresSafeArea())
+            .navigationTitle("宝藏")
             .sheet(isPresented: $showPaywall) { PaywallView() }
         }
+    }
+
+    private var dueSubtitle: String {
+        ReviewScheduler.shared.dueCount > 0
+            ? "\(ReviewScheduler.shared.dueCount) 道到期，按遗忘曲线复习"
+            : "暂无到期题，保持节奏"
+    }
+
+    private var errorSubtitle: String {
+        errorCount > 0
+            ? "\(errorCount) 道错题，按采分点错因回炉"
+            : "错题会自动沉淀到这里"
+    }
+
+    private var unlockTreasureCard: some View {
+        Button { showPaywall = true } label: {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: "crown.fill")
+                    .font(.title3)
+                    .foregroundColor(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Color.white.opacity(0.18))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("解锁完整版").font(AppFont.cardTitle).foregroundColor(.white)
+                    Text("全 \(MainLineData.nodes.count) 关 · 采分 · 阅读 · 作文 · 文言诗歌，一次买断")
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.9))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Text(purchase.product?.displayPrice ?? "¥22")
+                    .font(AppFont.cardTitle)
+                    .foregroundColor(.white)
+            }
+            .padding(Spacing.lg)
+            .background(LinearGradient(colors: [.apexGold, .apexLava], startPoint: .leading, endPoint: .trailing))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+            .shadow(color: Color.apexLava.opacity(0.26), radius: 8, y: 4)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func treasureSection<Content: View>(_ title: String, icon: String, color: Color,
+                                                @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            SectionHeader(title: title, systemImage: icon, accent: color)
+            VStack(spacing: Spacing.md) {
+                content()
+            }
+        }
+    }
+
+    private func treasureCard(_ icon: String, _ color: Color, _ title: String, _ subtitle: String) -> some View {
+        HStack(alignment: .top, spacing: Spacing.md) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundColor(color)
+                .frame(width: 40, height: 40)
+                .background(color.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(AppFont.cardTitle)
+                    .foregroundColor(.primary)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .padding(.top, 5)
+        }
+        .cardSurface(padding: Spacing.lg)
     }
 }
 

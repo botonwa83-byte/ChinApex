@@ -39,8 +39,8 @@ final class DataIntegrityTests: XCTestCase {
     func testHighFrequencyShortcutContentReady() {
         XCTAssertGreaterThanOrEqual(DictationData.all.count, 64, "默写星图入口应有 64+ 条")
         XCTAssertGreaterThanOrEqual(ReadingQuestionSetData.all.count, 20, "阅读题组入口应有 20+ 篇")
-        XCTAssertGreaterThanOrEqual(CompositionData.all.count, 30, "作文工坊入口应有 30+ 道材料作文")
-        XCTAssertGreaterThanOrEqual(CompositionUpgradeData.all.count, 80, "作文升格入口应有 80+ 张卡")
+        XCTAssertGreaterThanOrEqual(CompositionData.all.count, 36, "作文工坊入口应有 36+ 道材料作文")
+        XCTAssertGreaterThanOrEqual(CompositionUpgradeData.all.count, 102, "作文升格入口应有 102+ 张卡")
         XCTAssertGreaterThanOrEqual(TermLibraryData.all.count, 10, "术语模板入口应有足量模板")
     }
 
@@ -174,8 +174,8 @@ final class DataIntegrityTests: XCTestCase {
 
     /// 内容充实第四批：作文升格零件卡覆盖六大零件、量达标。
     func testUpgradeCardCoverage() {
-        XCTAssertGreaterThanOrEqual(CompositionUpgradeData.all.count, 80,
-                                    "升格卡应 ≥ 80，当前 \(CompositionUpgradeData.all.count)")
+        XCTAssertGreaterThanOrEqual(CompositionUpgradeData.all.count, 102,
+                                    "升格卡应 ≥ 102，当前 \(CompositionUpgradeData.all.count)")
         let ids = CompositionUpgradeData.all.map(\.id)
         XCTAssertEqual(ids.count, Set(ids).count, "升格卡 ID 不应重复")
         for part in CompositionUpgradeData.parts {
@@ -300,8 +300,8 @@ final class DataIntegrityTests: XCTestCase {
     }
 
     func testCompositionIntegrity() {
-        XCTAssertGreaterThanOrEqual(CompositionData.all.count, 30,
-                                    "作文材料题应 ≥ 30，当前 \(CompositionData.all.count)")
+        XCTAssertGreaterThanOrEqual(CompositionData.all.count, 36,
+                                    "作文材料题应 ≥ 36，当前 \(CompositionData.all.count)")
         let ids = CompositionData.all.map(\.id)
         XCTAssertEqual(ids.count, Set(ids).count, "作文题 ID 不应重复")
         for p in CompositionData.all {
@@ -315,12 +315,12 @@ final class DataIntegrityTests: XCTestCase {
 
     func testCompositionProblemCoverage() {
         let count = ProblemBank.all.filter { $0.topic == .composition }.count
-        XCTAssertGreaterThanOrEqual(count, 15, "作文主线训练题应 ≥ 15，当前 \(count)")
+        XCTAssertGreaterThanOrEqual(count, 18, "作文主线训练题应 ≥ 18，当前 \(count)")
     }
 
     func testCompositionAssemblyIntegrity() {
-        XCTAssertGreaterThanOrEqual(CompositionAssemblyData.all.count, 7,
-                                    "作文考场组装法应覆盖关系型、比喻型、热点、素材、结构、语言、自检")
+        XCTAssertGreaterThanOrEqual(CompositionAssemblyData.all.count, 9,
+                                    "作文考场组装法应覆盖关系型、比喻型、热点、素材、结构、语言、自检、提纲、二改")
         let ids = CompositionAssemblyData.all.map(\.id)
         XCTAssertEqual(ids.count, Set(ids).count, "作文组装法 ID 不应重复")
         for card in CompositionAssemblyData.all {
@@ -594,8 +594,8 @@ final class DataIntegrityTests: XCTestCase {
 
     /// 良师益友 P7：作文精选素材 + 范文骨架完整。
     func testEssayMaterialIntegrity() {
-        XCTAssertGreaterThanOrEqual(EssayMaterialData.figures.count, 20,
-                                    "精选人物应 ≥ 20，当前 \(EssayMaterialData.figures.count)")
+        XCTAssertGreaterThanOrEqual(EssayMaterialData.figures.count, 24,
+                                    "精选人物应 ≥ 24，当前 \(EssayMaterialData.figures.count)")
         let fids = EssayMaterialData.figures.map(\.id)
         XCTAssertEqual(fids.count, Set(fids).count, "人物 ID 不应重复")
         var facetIds: [String] = []
@@ -609,8 +609,8 @@ final class DataIntegrityTests: XCTestCase {
         }
         XCTAssertEqual(facetIds.count, Set(facetIds).count, "侧面 ID 不应重复")
 
-        XCTAssertGreaterThanOrEqual(EssayMaterialData.skeletons.count, 20,
-                                    "范文骨架应 ≥ 20，当前 \(EssayMaterialData.skeletons.count)")
+        XCTAssertGreaterThanOrEqual(EssayMaterialData.skeletons.count, 24,
+                                    "范文骨架应 ≥ 24，当前 \(EssayMaterialData.skeletons.count)")
         for s in EssayMaterialData.skeletons {
             XCTAssertFalse(s.thesis.isEmpty, "骨架 \(s.id) 缺中心论点")
             XCTAssertGreaterThanOrEqual(s.points.count, 3, "骨架 \(s.id) 分论点应 ≥ 3")
