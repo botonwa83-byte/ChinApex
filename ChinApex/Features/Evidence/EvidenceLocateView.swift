@@ -24,6 +24,8 @@ struct EvidenceTrainingView: View {
     @State private var mode: Mode = .set
     @State private var category: ReadingCategoryFilter = .all
     @State private var query = ""
+    @ObservedObject private var purchase = PurchaseManager.shared
+    @State private var showPaywall = false
 
     private var filteredSets: [ReadingQuestionSet] {
         ReadingQuestionSetData.all.filter { set in
@@ -75,8 +77,14 @@ struct EvidenceTrainingView: View {
                         emptySearchCard("没有匹配的阅读题组", "换一个标题、题干或分类再搜。")
                     } else {
                         ForEach(filteredSets) { set in
-                            NavigationLink { ReadingQuestionSetView(set: set) } label: { setCard(set) }
-                                .buttonStyle(.plain)
+                            let locked = purchase.isReadingSetPremiumLocked(index: setGlobalIndex(set))
+                            if locked {
+                                Button { showPaywall = true } label: { setCard(set, locked: true) }
+                                    .buttonStyle(.plain)
+                            } else {
+                                NavigationLink { ReadingQuestionSetView(set: set) } label: { setCard(set, locked: false) }
+                                    .buttonStyle(.plain)
+                            }
                         }
                     }
                 } else {
@@ -98,6 +106,7 @@ struct EvidenceTrainingView: View {
         .background(Color.apexBackground.ignoresSafeArea())
         .navigationTitle("原文定位")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showPaywall) { PaywallView() }
     }
 
     private var summaryCard: some View {
@@ -132,19 +141,22 @@ struct EvidenceTrainingView: View {
         .cardSurface()
     }
 
-    private func setCard(_ set: ReadingQuestionSet) -> some View {
+    private func setCard(_ set: ReadingQuestionSet, locked: Bool) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack {
                 TagChip(text: set.category, color: set.category == "信息类" ? .apexStarBlue : .apexLava)
                 Text(set.title).font(AppFont.cardTitle)
+                if locked { TagChip(text: "完整版", color: .apexGold) }
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                Image(systemName: locked ? "crown.fill" : "chevron.right")
+                    .font(.caption).foregroundColor(locked ? .apexGold : .secondary)
             }
             Text("\(set.questions.count) 问 · \(set.totalScore.cleanText) 分 · \(set.sentences.count) 句材料")
                 .font(.caption).foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+        .opacity(locked ? 0.92 : 1)
     }
 
     private func card(_ p: ReadingPassage) -> some View {
@@ -181,6 +193,10 @@ struct EvidenceTrainingView: View {
             + passage.evidence.flatMap { [$0.gist, $0.howToSay] })
             .joined(separator: " ")
         return haystack.localizedCaseInsensitiveContains(trimmed)
+    }
+
+    private func setGlobalIndex(_ set: ReadingQuestionSet) -> Int {
+        ReadingQuestionSetData.all.firstIndex { $0.id == set.id } ?? 0
     }
 }
 

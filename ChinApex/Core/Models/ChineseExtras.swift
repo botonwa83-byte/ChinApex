@@ -218,6 +218,18 @@ struct UpgradeCard: Codable, Identifiable {
     let pattern: String    // 可套用的句式/方法
 }
 
+// MARK: - 作文考场组装法（从素材零件到完整文章）
+
+struct CompositionAssemblyCard: Codable, Identifiable {
+    let id: String
+    let title: String
+    let examSignal: String      // 何时使用
+    let steps: [String]         // 考场操作步骤
+    let sentenceFrames: [String] // 可直接套用的句式
+    let commonPitfalls: [String] // 常见扣分坑
+    let quickExample: String
+}
+
 struct CompositionPrompt: Codable, Identifiable {
     let id: String
     let type: String            // 材料作文 / 命题 / 话题

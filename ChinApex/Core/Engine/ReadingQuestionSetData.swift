@@ -25,12 +25,15 @@ enum ReadingQuestionSetData {
 
         let second: ReadingSetQuestion
         let third: ReadingSetQuestion
+        let fourth: ReadingSetQuestion
         if passage.category == "信息类" {
             second = infoReasonQuestion(passage)
             third = infoActionQuestion(passage)
+            fourth = infoArgumentFeatureQuestion(passage)
         } else {
             second = literaryExpressionQuestion(passage)
             third = literaryThemeQuestion(passage)
+            fourth = literaryTitleQuestion(passage)
         }
 
         return ReadingQuestionSet(
@@ -38,7 +41,7 @@ enum ReadingQuestionSetData {
             title: passage.title,
             category: passage.category,
             sentences: passage.sentences,
-            questions: [first, second, third]
+            questions: [first, second, third, fourth]
         )
     }
 
@@ -83,6 +86,25 @@ enum ReadingQuestionSetData {
         )
     }
 
+    private static func infoArgumentFeatureQuestion(_ p: ReadingPassage) -> ReadingSetQuestion {
+        let mid = max(0, min(p.sentences.count - 1, p.sentences.count / 2))
+        let last = max(0, p.sentences.count - 1)
+        return ReadingSetQuestion(
+            id: "\(p.id)_q4",
+            prompt: "这则材料的论述有什么特点？请结合文本简要分析。（4 分）",
+            referenceAnswer: "①围绕核心话题展开，先呈现现象或背景，再分析价值、问题或原因；②论述较有现实针对性，结尾常落到对策、判断或价值引导。",
+            points: 4,
+            evidence: [
+                EvidencePoint(id: "\(p.id)_q4_1", gist: "围绕核心话题层层展开",
+                              sourceIndices: [0, mid], points: 2,
+                              howToSay: "从材料首句和中部内容看出论述中心与展开层次，答成「先提出话题，再分析意义/问题」。"),
+                EvidencePoint(id: "\(p.id)_q4_2", gist: "现实针对性与价值落点",
+                              sourceIndices: [last], points: 2,
+                              howToSay: "抓住结尾的对策、判断或价值句，概括材料的现实针对性。")
+            ]
+        )
+    }
+
     private static func literaryExpressionQuestion(_ p: ReadingPassage) -> ReadingSetQuestion {
         let first = 0
         let mid = max(0, min(p.sentences.count - 1, p.sentences.count / 2))
@@ -120,6 +142,25 @@ enum ReadingQuestionSetData {
                 EvidencePoint(id: "\(p.id)_q3_2", gist: "主题升华",
                               sourceIndices: lastTwo, points: 2,
                               howToSay: "抓住结尾抒情/议论/象征句，概括作品主旨。")
+            ]
+        )
+    }
+
+    private static func literaryTitleQuestion(_ p: ReadingPassage) -> ReadingSetQuestion {
+        let mid = max(0, min(p.sentences.count - 1, p.sentences.count / 2))
+        let last = max(0, p.sentences.count - 1)
+        return ReadingSetQuestion(
+            id: "\(p.id)_q4",
+            prompt: "作品以『\(p.title)』为题，有什么好处？请简要分析。（4 分）",
+            referenceAnswer: "①标题点出核心人物、场景或物象，具有概括内容、串联情节的作用；②标题承载情感与象征意味，有助于深化主题、引发读者回味。",
+            points: 4,
+            evidence: [
+                EvidencePoint(id: "\(p.id)_q4_1", gist: "概括内容或串联情节",
+                              sourceIndices: [0, mid], points: 2,
+                              howToSay: "标题往往对应开头出现的人物、场景或物象，并在中部继续推动叙事。"),
+                EvidencePoint(id: "\(p.id)_q4_2", gist: "承载情感、深化主题",
+                              sourceIndices: [last], points: 2,
+                              howToSay: "抓结尾抒情、议论或象征句，把标题上升为情感和主题。")
             ]
         )
     }

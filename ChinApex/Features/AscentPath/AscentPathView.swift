@@ -14,10 +14,10 @@ struct AscentPathView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
+                    if !purchase.isUnlocked { unlockBanner }
                     dashboard
                     dailyPlanCard
                     quickAccessSection
-                    if !purchase.isUnlocked { unlockBanner }
                     ForEach(nodes) { node in
                         nodeLink(node)
                     }
@@ -165,17 +165,32 @@ struct AscentPathView: View {
     private var unlockBanner: some View {
         Button { showPaywall = true } label: {
             HStack(spacing: Spacing.md) {
-                Image(systemName: "crown.fill").font(.title3).foregroundColor(.apexGold)
+                Image(systemName: "crown.fill")
+                    .font(.title3)
+                    .foregroundColor(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Color.white.opacity(0.18))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("解锁完整版").font(.headline).foregroundColor(.primary)
-                    Text("免费试学前 \(PurchaseManager.freeNodeCount) 关 · 一次买断全 \(nodes.count) 关")
-                        .font(.caption).foregroundColor(.secondary)
+                    Text("解锁完整版").font(AppFont.cardTitle).foregroundColor(.white)
+                    Text("全 \(nodes.count) 关 · 采分殿堂 · 阅读题组 · 作文工坊 · 文言诗歌，一次买断")
+                        .font(.caption2)
+                        .foregroundColor(.white.opacity(0.9))
+                        .lineLimit(2)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Text(purchase.product?.displayPrice ?? "¥22")
-                    .font(.subheadline).fontWeight(.bold).foregroundColor(.apexLava)
+                    .font(AppFont.cardTitle)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.22))
+                    .clipShape(Capsule())
             }
-            .cardSurface(padding: Spacing.lg)
+            .padding(Spacing.lg)
+            .background(LinearGradient(colors: [.apexGold, .apexLava], startPoint: .leading, endPoint: .trailing))
+            .cornerRadius(Radius.card)
+            .shadow(color: Color.apexLava.opacity(0.3), radius: 8, y: 4)
         }
         .buttonStyle(.plain)
     }

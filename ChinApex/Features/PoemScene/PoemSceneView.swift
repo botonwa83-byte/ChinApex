@@ -4,6 +4,8 @@ import SwiftUI
 
 struct PoemSceneListView: View {
     @ObservedObject private var manager = SceneStoryManager.shared
+    @ObservedObject private var purchase = PurchaseManager.shared
+    @State private var showPaywall = false
     private var scenes: [SceneStory] { SceneStoryData.all }
 
     var body: some View {
@@ -12,9 +14,15 @@ struct PoemSceneListView: View {
                 Text("走进诗里。轻点，一句一句把名篇读成一段经历。")
                     .font(.subheadline).foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                ForEach(scenes) { s in
-                    NavigationLink { PoemSceneReaderView(scene: s) } label: { sceneCard(s) }
-                        .buttonStyle(.plain)
+                ForEach(Array(scenes.enumerated()), id: \.element.id) { index, s in
+                    let locked = purchase.isScenePremiumLocked(index: index)
+                    if locked {
+                        Button { showPaywall = true } label: { sceneCard(s, locked: true) }
+                            .buttonStyle(.plain)
+                    } else {
+                        NavigationLink { PoemSceneReaderView(scene: s) } label: { sceneCard(s, locked: false) }
+                            .buttonStyle(.plain)
+                    }
                 }
             }
             .padding(Spacing.xl)
@@ -23,20 +31,26 @@ struct PoemSceneListView: View {
         .background(Color.apexBackground.ignoresSafeArea())
         .navigationTitle("诗境·穿越")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showPaywall) { PaywallView() }
     }
 
-    private func sceneCard(_ s: SceneStory) -> some View {
+    private func sceneCard(_ s: SceneStory, locked: Bool) -> some View {
         HStack(spacing: Spacing.md) {
-            Image(systemName: manager.isVisited(s.id) ? "checkmark.seal.fill" : "scroll")
-                .font(.title2).foregroundColor(manager.isVisited(s.id) ? .apexEmerald : .apexMystery)
+            Image(systemName: locked ? "lock.fill" : (manager.isVisited(s.id) ? "checkmark.seal.fill" : "scroll"))
+                .font(.title2).foregroundColor(locked ? .apexGold : (manager.isVisited(s.id) ? .apexEmerald : .apexMystery))
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(s.title) · \(s.author)").font(AppFont.cardTitle)
+                HStack(spacing: Spacing.xs) {
+                    Text("\(s.title) · \(s.author)").font(AppFont.cardTitle)
+                    if locked { TagChip(text: "完整版", color: .apexGold) }
+                }
                 Text(s.mood).font(.caption).foregroundColor(.secondary).lineLimit(2)
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+            Image(systemName: locked ? "crown.fill" : "chevron.right")
+                .font(.caption).foregroundColor(locked ? .apexGold : .secondary)
         }
         .cardSurface(padding: Spacing.lg)
+        .opacity(locked ? 0.92 : 1)
     }
 }
 

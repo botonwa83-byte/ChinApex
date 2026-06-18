@@ -3,7 +3,10 @@ import Foundation
 // MARK: - 成语接龙数据（诚信红线：成语与释义准确；每条链均为合法接龙，单测校验）
 
 enum IdiomData {
-    static let chains: [IdiomChain] = [chainA, chainB, chainC, chainD, chainE, chainF]
+    static let chains: [IdiomChain] = [
+        chainA, chainB, chainC, chainD, chainE, chainF,
+        chainG, chainH, chainI, chainJ, chainK
+    ]
 
     /// 全部成语（供接龙时抽取「首字不符」的干扰项）。
     static let allIdioms: [Idiom] = chains.flatMap(\.idioms)
@@ -60,5 +63,60 @@ enum IdiomData {
         Idiom(id: "f4", word: "合二为一", meaning: "把两者合成一个整体。"),
         Idiom(id: "f5", word: "一鸣惊人", meaning: "比喻平时默默无闻，一下子做出惊人的成绩。"),
         Idiom(id: "f6", word: "人定胜天", meaning: "指人的力量与智慧能够战胜自然。"),
+    ])
+
+    static let chainG = IdiomChain(id: "ic_g", title: "从「胸有成竹」开始", idioms: [
+        Idiom(id: "g1", word: "胸有成竹", meaning: "比喻做事之前已有通盘考虑和把握。"),
+        Idiom(id: "g2", word: "竹报平安", meaning: "借竹传报平安，常作祝颂语。"),
+        Idiom(id: "g3", word: "安步当车", meaning: "慢慢步行，就当作坐车；形容从容不迫。"),
+        Idiom(id: "g4", word: "车水马龙", meaning: "车像流水，马像游龙；形容车马往来繁华热闹。"),
+        Idiom(id: "g5", word: "龙腾虎跃", meaning: "形容动作矫健有力，气势旺盛。"),
+        Idiom(id: "g6", word: "跃然纸上", meaning: "形象生动地呈现在纸面上。"),
+        Idiom(id: "g7", word: "上行下效", meaning: "上面的人怎么做，下面的人就跟着仿效。"),
+        Idiom(id: "g8", word: "效颦学步", meaning: "比喻机械模仿别人，反而显得拙劣。"),
+    ])
+
+    static let chainH = IdiomChain(id: "ic_h", title: "从「厚积薄发」开始", idioms: [
+        Idiom(id: "h1", word: "厚积薄发", meaning: "长期大量积累之后再有力地表现出来。"),
+        Idiom(id: "h2", word: "发扬光大", meaning: "使优秀传统、事业等发展扩大。"),
+        Idiom(id: "h3", word: "大公无私", meaning: "一心为公，没有私心。"),
+        Idiom(id: "h4", word: "私心杂念", meaning: "为个人打算的种种念头。"),
+        Idiom(id: "h5", word: "念念不忘", meaning: "时刻记在心上，不能忘怀。"),
+        Idiom(id: "h6", word: "忘恩负义", meaning: "忘记别人对自己的恩情，做出对不起别人的事。"),
+        Idiom(id: "h7", word: "义无反顾", meaning: "为了正义勇往直前，毫不退缩。"),
+        Idiom(id: "h8", word: "顾全大局", meaning: "照顾整体利益，不只计较局部或个人。"),
+    ])
+
+    static let chainI = IdiomChain(id: "ic_i", title: "从「见贤思齐」开始", idioms: [
+        Idiom(id: "i1", word: "见贤思齐", meaning: "见到贤德有才的人，就想着向他看齐。"),
+        Idiom(id: "i2", word: "齐心协力", meaning: "思想一致，共同努力。"),
+        Idiom(id: "i3", word: "力所能及", meaning: "自己的力量能够达到或办到。"),
+        Idiom(id: "i4", word: "及时行乐", meaning: "抓紧时机寻求快乐；多含消极意味。"),
+        Idiom(id: "i5", word: "乐此不疲", meaning: "因喜爱做某事而不觉得疲倦。"),
+        Idiom(id: "i6", word: "疲于奔命", meaning: "忙于奔走应付，弄得十分疲乏。"),
+        Idiom(id: "i7", word: "命中注定", meaning: "迷信地认为事情由命运预先决定。"),
+        Idiom(id: "i8", word: "定国安邦", meaning: "治理和保卫国家，使国家安定。"),
+    ])
+
+    static let chainJ = IdiomChain(id: "ic_j", title: "从「开卷有益」开始", idioms: [
+        Idiom(id: "j1", word: "开卷有益", meaning: "打开书本阅读总会有好处。"),
+        Idiom(id: "j2", word: "益寿延年", meaning: "增加寿命、延长年岁。"),
+        Idiom(id: "j3", word: "年富力强", meaning: "年纪轻，精力旺盛。"),
+        Idiom(id: "j4", word: "强人所难", meaning: "勉强别人去做难以做到或不愿做的事。"),
+        Idiom(id: "j5", word: "难能可贵", meaning: "难以做到而做到了，因此值得珍视。"),
+        Idiom(id: "j6", word: "贵人多忘", meaning: "地位高的人往往不记旧事；常作戏谑语。"),
+        Idiom(id: "j7", word: "忘乎所以", meaning: "因过度兴奋或得意而忘记应有的举止分寸。"),
+        Idiom(id: "j8", word: "以身作则", meaning: "用自己的行动作出榜样。"),
+    ])
+
+    static let chainK = IdiomChain(id: "ic_k", title: "从「海纳百川」开始", idioms: [
+        Idiom(id: "k1", word: "海纳百川", meaning: "大海能容纳众多河流；比喻胸怀宽广。"),
+        Idiom(id: "k2", word: "川流不息", meaning: "像河水流动不停；形容行人、车马等连续不断。"),
+        Idiom(id: "k3", word: "息息相关", meaning: "关系非常密切。"),
+        Idiom(id: "k4", word: "关怀备至", meaning: "关心得非常周到。"),
+        Idiom(id: "k5", word: "至理名言", meaning: "最正确、最有价值的话。"),
+        Idiom(id: "k6", word: "言而有信", meaning: "说话算数，有信用。"),
+        Idiom(id: "k7", word: "信手拈来", meaning: "随手拿来；多形容写文章时材料运用自如。"),
+        Idiom(id: "k8", word: "来龙去脉", meaning: "事情的前因后果和发展线索。"),
     ])
 }

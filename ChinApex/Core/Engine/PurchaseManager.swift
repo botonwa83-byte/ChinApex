@@ -5,8 +5,8 @@ import SwiftUI
 //
 // 产品 ID：com.chinapex.app.full_unlock（价格在 App Store Connect 配置）
 // 免费档：登科之路前 freeNodeCount 关（初中全部 + 高中前几关，含 1 个采分点透视 Boss）
-//        + 默写星图 / 术语模板库 / 错题本 / 智能复习 永久免费（习惯与转化钩子）。
-// 解锁后：主线 15 关、采分殿堂全部战例与后续更新内容全开。
+//        + 各专项前若干条试学 + 默写星图 / 术语模板库 / 原文定位 / 错题本 / 智能复习永久免费。
+// 解锁后：主线 15 关、采分殿堂、完整题组、作文工坊、文言对译、诗境穿越与后续更新全开。
 // 本地 UserDefaults 缓存即时呈现，启动时 Transaction.currentEntitlements 核验防破解。
 
 final class PurchaseManager: ObservableObject {
@@ -17,6 +17,10 @@ final class PurchaseManager: ObservableObject {
     /// 免费档常量。改动需同步 ChinApexTests.testFreeTierPolicy。
     static let freeNodeCount = 4    // 登科之路前 4 关（初中 2 关 + 信息类阅读 + 文学类小说）
     static let freeCaseCount = 2    // 采分殿堂前 2 道透视战例
+    static let freeSceneCount = 4   // 诗境穿越前 4 篇
+    static let freeClassicalSentenceCount = 6   // 文言对译前 6 句
+    static let freeReadingSetCount = 6  // 完整阅读题组前 6 篇，原文定位单点训练继续免费
+    static let freeCompositionPromptCount = 6   // 作文精讲前 6 道，升格/素材作为完整版能力
 
     @Published private(set) var isUnlocked: Bool = false
     @Published private(set) var product: Product?
@@ -49,6 +53,31 @@ final class PurchaseManager: ObservableObject {
     func isCasePremiumLocked(index: Int) -> Bool {
         guard !isUnlocked else { return false }
         return index >= Self.freeCaseCount
+    }
+
+    func isScenePremiumLocked(index: Int) -> Bool {
+        guard !isUnlocked else { return false }
+        return index >= Self.freeSceneCount
+    }
+
+    func isClassicalSentencePremiumLocked(index: Int) -> Bool {
+        guard !isUnlocked else { return false }
+        return index >= Self.freeClassicalSentenceCount
+    }
+
+    func isReadingSetPremiumLocked(index: Int) -> Bool {
+        guard !isUnlocked else { return false }
+        return index >= Self.freeReadingSetCount
+    }
+
+    func isCompositionPromptPremiumLocked(index: Int) -> Bool {
+        guard !isUnlocked else { return false }
+        return index >= Self.freeCompositionPromptCount
+    }
+
+    func isCompositionWorkshopPremiumLocked() -> Bool {
+        guard !isUnlocked else { return false }
+        return true
     }
 
     // MARK: StoreKit

@@ -57,6 +57,7 @@
 		8770036F77D18920155C94DC /* SceneStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = C65D8E620A069DF727EAF78F /* SceneStory.swift */; };
 		AA11BB22CC33DD44EE55FF67 /* EssayMaterialData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF66 /* EssayMaterialData.swift */; };
 		AA11BB22CC33DD44EE55FF69 /* EssayMaterialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF68 /* EssayMaterialView.swift */; };
+		CA55EAA10F00D00000000002 /* CompositionAssemblyData.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA55EAA10F00D00000000001 /* CompositionAssemblyData.swift */; };
 		8D06DE79CC580A0C8FC48E63 /* WordPolishView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E1F69226FA04740FDD3F7A6 /* WordPolishView.swift */; };
 		91E6D6875A32A6C9AAE18EF3 /* WordPolishManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C81B19AB544CFE49F01D96 /* WordPolishManager.swift */; };
 		91F97B7EFEF1941738207F68 /* PracticeHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFD13D4EE36C5F2359A101A9 /* PracticeHomeView.swift */; };
@@ -137,6 +138,7 @@
 		63DBB5E7A058F14223E313FF /* WordPolish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPolish.swift; sourceTree = "<group>"; };
 		64CF7311C614910550B6F78B /* SceneStoryData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneStoryData.swift; sourceTree = "<group>"; };
 		66FE8C74FC7A530C304A3B83 /* CompositionData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositionData.swift; sourceTree = "<group>"; };
+		CA55EAA10F00D00000000001 /* CompositionAssemblyData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositionAssemblyData.swift; sourceTree = "<group>"; };
 		68CB39D12829946D18438A29 /* CompositionUpgradeData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositionUpgradeData.swift; sourceTree = "<group>"; };
 		69903AB16354A711A12A87BB /* RhetoricManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RhetoricManager.swift; sourceTree = "<group>"; };
 		6C07A593DD9C6A4F3BF49C83 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -302,6 +304,7 @@
 				D12AD202BAFD2C39D6DE8BB1 /* ClassicalData.swift */,
 				4CB19E586442568856539106 /* ClassicalManager.swift */,
 				66FE8C74FC7A530C304A3B83 /* CompositionData.swift */,
+				CA55EAA10F00D00000000001 /* CompositionAssemblyData.swift */,
 				68CB39D12829946D18438A29 /* CompositionUpgradeData.swift */,
 				9BFC4D4E407EAEB62CAA20CF /* CoupletData.swift */,
 				0397C7CFA3168AD7B7F511D0 /* CoupletManager.swift */,
@@ -614,6 +617,7 @@
 				31AC0FBE3A70F0DC99A182E2 /* ClassicalDecodeView.swift in Sources */,
 				0D3AF222ACA828E89FF78C1D /* ClassicalManager.swift in Sources */,
 				C77BBE9EA9F18D0922335851 /* CompositionData.swift in Sources */,
+				CA55EAA10F00D00000000002 /* CompositionAssemblyData.swift in Sources */,
 				7BE1279CA17684B9DEF4AA4A /* CompositionUpgradeData.swift in Sources */,
 				40ECDD0476A662D5DD09969F /* CompositionWorkshopView.swift in Sources */,
 				AA11BB22CC33DD44EE55FF67 /* EssayMaterialData.swift in Sources */,

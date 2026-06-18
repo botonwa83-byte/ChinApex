@@ -318,6 +318,21 @@ final class DataIntegrityTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(count, 15, "作文主线训练题应 ≥ 15，当前 \(count)")
     }
 
+    func testCompositionAssemblyIntegrity() {
+        XCTAssertGreaterThanOrEqual(CompositionAssemblyData.all.count, 7,
+                                    "作文考场组装法应覆盖关系型、比喻型、热点、素材、结构、语言、自检")
+        let ids = CompositionAssemblyData.all.map(\.id)
+        XCTAssertEqual(ids.count, Set(ids).count, "作文组装法 ID 不应重复")
+        for card in CompositionAssemblyData.all {
+            XCTAssertFalse(card.title.isEmpty, "作文组装法 \(card.id) 缺标题")
+            XCTAssertFalse(card.examSignal.isEmpty, "作文组装法 \(card.id) 缺使用信号")
+            XCTAssertGreaterThanOrEqual(card.steps.count, 4, "作文组装法 \(card.id) 步骤应 ≥ 4")
+            XCTAssertGreaterThanOrEqual(card.sentenceFrames.count, 3, "作文组装法 \(card.id) 句式应 ≥ 3")
+            XCTAssertGreaterThanOrEqual(card.commonPitfalls.count, 3, "作文组装法 \(card.id) 扣分坑应 ≥ 3")
+            XCTAssertFalse(card.quickExample.isEmpty, "作文组装法 \(card.id) 缺快速示范")
+        }
+    }
+
     func testImageryIntegrity() {
         XCTAssertGreaterThanOrEqual(ImageryData.all.count, 12, "意象宇宙应有足量意象")
         let ids = ImageryData.all.map(\.id)
@@ -346,7 +361,7 @@ final class DataIntegrityTests: XCTestCase {
     }
 
     func testSceneStoryIntegrity() {
-        XCTAssertGreaterThanOrEqual(SceneStoryData.all.count, 3, "诗境穿越应有标杆篇目")
+        XCTAssertGreaterThanOrEqual(SceneStoryData.all.count, 12, "诗境穿越应有 12+ 篇标杆篇目")
         let ids = SceneStoryData.all.map(\.id)
         XCTAssertEqual(ids.count, Set(ids).count, "诗境 ID 不应重复")
         for s in SceneStoryData.all {
@@ -440,6 +455,18 @@ final class DataIntegrityTests: XCTestCase {
             let tokenIds = st.tokens.map(\.id)
             XCTAssertEqual(tokenIds.count, Set(tokenIds).count, "对译句 \(st.id) 词块 ID 不应重复")
         }
+
+        // 文化常识：官职、科举、称谓、礼制等高频背景须有卡片支撑
+        XCTAssertGreaterThanOrEqual(ClassicalData.cultureCards.count, 12, "文言文化常识卡应 ≥ 12")
+        let cIds = ClassicalData.cultureCards.map(\.id)
+        XCTAssertEqual(cIds.count, Set(cIds).count, "文化常识卡 ID 不应重复")
+        for c in ClassicalData.cultureCards {
+            XCTAssertFalse(c.title.isEmpty, "文化常识卡 \(c.id) 缺标题")
+            XCTAssertFalse(c.category.isEmpty, "文化常识卡 \(c.id) 缺分类")
+            XCTAssertFalse(c.summary.isEmpty, "文化常识卡 \(c.id) 缺摘要")
+            XCTAssertFalse(c.examples.isEmpty, "文化常识卡 \(c.id) 缺常见信号")
+            XCTAssertFalse(c.examNote.isEmpty, "文化常识卡 \(c.id) 缺考场提醒")
+        }
     }
 
     func testCoupletIntegrity() {
@@ -520,8 +547,8 @@ final class DataIntegrityTests: XCTestCase {
         let ids = ReadingQuestionSetData.all.map(\.id)
         XCTAssertEqual(ids.count, Set(ids).count, "阅读题组 ID 不应重复")
         for set in ReadingQuestionSetData.all {
-            XCTAssertGreaterThanOrEqual(set.questions.count, 3,
-                                        "题组 \(set.id) 至少应有 3 问")
+            XCTAssertGreaterThanOrEqual(set.questions.count, 4,
+                                        "题组 \(set.id) 至少应有 4 问")
             XCTAssertFalse(set.sentences.isEmpty, "题组 \(set.id) 缺原文")
             XCTAssertGreaterThan(set.totalScore, 0, "题组 \(set.id) 总分应 > 0")
             let qids = set.questions.map(\.id)
@@ -615,8 +642,18 @@ final class DataIntegrityTests: XCTestCase {
     func testFreeTierPolicy() {
         // 免费档常量须落在合法范围；改动数值要同步本测试。
         XCTAssertEqual(PurchaseManager.freeNodeCount, 4)
+        XCTAssertEqual(PurchaseManager.freeCaseCount, 2)
+        XCTAssertEqual(PurchaseManager.freeSceneCount, 4)
+        XCTAssertEqual(PurchaseManager.freeClassicalSentenceCount, 6)
+        XCTAssertEqual(PurchaseManager.freeReadingSetCount, 6)
+        XCTAssertEqual(PurchaseManager.freeCompositionPromptCount, 6)
+
         XCTAssertLessThan(PurchaseManager.freeNodeCount, MainLineData.nodes.count, "免费档不能覆盖全部关卡")
         let bossCount = MainLineData.nodes.compactMap(\.bossCaseId).count
         XCTAssertLessThanOrEqual(PurchaseManager.freeCaseCount, bossCount)
+        XCTAssertLessThan(PurchaseManager.freeSceneCount, SceneStoryData.all.count, "诗境免费档不能覆盖全部篇目")
+        XCTAssertLessThan(PurchaseManager.freeClassicalSentenceCount, ClassicalData.sentences.count, "文言对译免费档不能覆盖全部句子")
+        XCTAssertLessThan(PurchaseManager.freeReadingSetCount, ReadingQuestionSetData.all.count, "完整题组免费档不能覆盖全部材料")
+        XCTAssertLessThan(PurchaseManager.freeCompositionPromptCount, CompositionData.all.count, "作文精讲免费档不能覆盖全部材料")
     }
 }

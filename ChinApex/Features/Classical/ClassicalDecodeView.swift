@@ -21,6 +21,11 @@ struct ClassicalDecodeView: View {
                     hubCard("text.magnifyingglass", .apexLava, "文言对译 · 逐字解谜",
                             "\(ClassicalData.sentences.count) 句名句 · 点词揭义,直通翻译采分点 · 已破解 \(manager.decodedCount)")
                 }.buttonStyle(.plain)
+
+                NavigationLink { ClassicalCultureListView() } label: {
+                    hubCard("building.columns.fill", .apexGold, "文化常识 · 高频背景",
+                            "\(ClassicalData.cultureCards.count) 张常识卡 · 科举官职、称谓礼制、纪年地理")
+                }.buttonStyle(.plain)
             }
             .padding(Spacing.xl)
             .readableWidth()
@@ -41,6 +46,108 @@ struct ClassicalDecodeView: View {
             Spacer()
             Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
         }
+        .cardSurface()
+    }
+}
+
+// MARK: - 文化常识
+
+struct ClassicalCultureListView: View {
+    private var cards: [ClassicalCultureCard] { ClassicalData.cultureCards }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Spacing.lg) {
+                Text("文言阅读里，官职升降、礼制动作、年龄称谓常暗藏人物处境和语气。先把这些背景卡吃透。")
+                    .font(.caption).foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(cards) { card in
+                    NavigationLink { ClassicalCultureDetailView(card: card) } label: {
+                        cultureRow(card)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(Spacing.xl)
+            .readableWidth()
+        }
+        .background(Color.apexBackground.ignoresSafeArea())
+        .navigationTitle("文化常识")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func cultureRow(_ card: ClassicalCultureCard) -> some View {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: "building.columns.fill")
+                .font(.title3)
+                .foregroundColor(.apexGold)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: Spacing.xs) {
+                    Text(card.title).font(AppFont.cardTitle)
+                    TagChip(text: card.category, color: .apexGold)
+                }
+                Text(card.summary)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .lineLimit(2)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+        }
+        .cardSurface(padding: Spacing.lg)
+    }
+}
+
+struct ClassicalCultureDetailView: View {
+    let card: ClassicalCultureCard
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                HStack(spacing: Spacing.sm) {
+                    TagChip(text: card.category, color: .apexGold)
+                    Spacer()
+                }
+                Text(card.title)
+                    .font(.system(size: 24, weight: .black, design: .serif))
+
+                block("一句话记住", icon: "lightbulb.fill", color: .apexGold) {
+                    Text(card.summary)
+                        .font(.body)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                block("常见信号", icon: "text.quote", color: .apexStarBlue) {
+                    ForEach(Array(card.examples.enumerated()), id: \.offset) { _, example in
+                        Label(example, systemImage: "checkmark.circle")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                block("考场提醒", icon: "scope", color: .apexLava) {
+                    Text(card.examNote)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(Spacing.xl)
+            .readableWidth()
+        }
+        .background(Color.apexBackground.ignoresSafeArea())
+        .navigationTitle("常识卡")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func block<Content: View>(_ title: String, icon: String, color: Color,
+                                      @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            SectionHeader(title: title, systemImage: icon, accent: color)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
     }
 }
@@ -162,14 +269,25 @@ struct ClassicalWordDetailView: View {
 
 struct ClassicalSentenceListView: View {
     @ObservedObject private var manager = ClassicalManager.shared
+    @ObservedObject private var purchase = PurchaseManager.shared
+    @State private var showPaywall = false
     private var sentences: [ClassicalSentence] { ClassicalData.sentences }
 
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
-                ForEach(sentences) { s in
-                    NavigationLink { ClassicalSentenceDecodeView(sentence: s) } label: { row(s) }
-                        .buttonStyle(.plain)
+                Text("前 \(PurchaseManager.freeClassicalSentenceCount) 句免费练手；完整版解锁全部逐字注释、整句翻译与采分点。")
+                    .font(.caption).foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(Array(sentences.enumerated()), id: \.element.id) { index, s in
+                    let locked = purchase.isClassicalSentencePremiumLocked(index: index)
+                    if locked {
+                        Button { showPaywall = true } label: { row(s, locked: true) }
+                            .buttonStyle(.plain)
+                    } else {
+                        NavigationLink { ClassicalSentenceDecodeView(sentence: s) } label: { row(s, locked: false) }
+                            .buttonStyle(.plain)
+                    }
                 }
             }
             .padding(Spacing.xl)
@@ -178,22 +296,28 @@ struct ClassicalSentenceListView: View {
         .background(Color.apexBackground.ignoresSafeArea())
         .navigationTitle("文言对译")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showPaywall) { PaywallView() }
     }
 
-    private func row(_ s: ClassicalSentence) -> some View {
+    private func row(_ s: ClassicalSentence, locked: Bool) -> some View {
         HStack(spacing: Spacing.md) {
-            Image(systemName: manager.isDecoded(s.id) ? "checkmark.seal.fill" : "text.magnifyingglass")
-                .font(.title3).foregroundColor(manager.isDecoded(s.id) ? .apexEmerald : .apexLava)
+            Image(systemName: locked ? "lock.fill" : (manager.isDecoded(s.id) ? "checkmark.seal.fill" : "text.magnifyingglass"))
+                .font(.title3).foregroundColor(locked ? .apexGold : (manager.isDecoded(s.id) ? .apexEmerald : .apexLava))
             VStack(alignment: .leading, spacing: 3) {
                 Text(s.tokens.map(\.text).joined())
                     .font(.system(size: 16, design: .serif)).foregroundColor(.primary)
                     .lineLimit(1).truncationMode(.tail)
-                Text(s.source).font(.caption).foregroundColor(.secondary)
+                HStack(spacing: Spacing.xs) {
+                    Text(s.source).font(.caption).foregroundColor(.secondary)
+                    if locked { TagChip(text: "完整版", color: .apexGold) }
+                }
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+            Image(systemName: locked ? "crown.fill" : "chevron.right")
+                .font(.caption).foregroundColor(locked ? .apexGold : .secondary)
         }
         .cardSurface(padding: Spacing.lg)
+        .opacity(locked ? 0.92 : 1)
     }
 }
 

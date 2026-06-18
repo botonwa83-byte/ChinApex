@@ -3,7 +3,11 @@ import Foundation
 // MARK: - 诗境穿越数据（诚信红线：诗句准确，赏析基于通行解读）
 
 enum SceneStoryData {
-    static let all: [SceneStory] = [dengGao, shengShengMan, jiangJinJiu, nianNuJiao, pipaXing, yuLinLing, yongYuLe, maoWu]
+    static let all: [SceneStory] = [
+        dengGao, shengShengMan, jiangJinJiu, nianNuJiao,
+        pipaXing, yuLinLing, yongYuLe, maoWu,
+        shuDaoNan, liSao, guanJu, chiBiFu
+    ]
 
     // 杜甫《登高》
     static let dengGao = SceneStory(
@@ -244,4 +248,120 @@ enum SceneStoryData {
         ],
         theme: "由自家茅屋被秋风所破的苦难，推及「天下寒士」，喊出舍己为人的宏愿，尽显杜甫忧国忧民的博大胸襟。",
         examHooks: ["「安得广厦千万间，大庇天下寒士俱欢颜」默写与主旨双高频", "由个人推及天下的「推己及人」升华手法", "杜甫「沉郁顿挫」诗风与忧国忧民情怀"])
+
+    // 李白《蜀道难》
+    static let shuDaoNan = SceneStory(
+        id: "sc_shudaonan", title: "蜀道难", author: "李白", dynasty: "唐",
+        mood: "秦蜀山路 · 一次仰望绝壁的惊叹",
+        beats: [
+            SceneBeat(id: "sdn1",
+                      narration: "你仰头站在秦蜀交界的山路前。眼前不是普通的路，而像是从远古神话里劈出来的一道天险，艰难得让人一开口便惊呼。",
+                      poemLine: "蜀道之难，难于上青天",
+                      note: "反复咏叹是全诗主旋律；以夸张写蜀道之险，也写情绪之强。"),
+            SceneBeat(id: "sdn2",
+                      narration: "传说中，山崩地裂，五位壮士死去，才打通秦蜀之间的道路。你仿佛看见古老传说把山路染上了悲壮的颜色。",
+                      poemLine: "地崩山摧壮士死，然后天梯石栈相钩连",
+                      note: "用神话传说追溯开路之难，化地理险阻为历史奇观。"),
+            SceneBeat(id: "sdn3",
+                      narration: "你继续向前，山势高到飞鸟也难越过，栈道贴着峭壁蜿蜒。每迈一步，都像在云端与深谷之间试探。",
+                      poemLine: "黄鹤之飞尚不得过，猿猱欲度愁攀援",
+                      note: "以黄鹤、猿猱作衬托，连善飞善攀者都难过，蜀道之险更显惊心。"),
+            SceneBeat(id: "sdn4",
+                      narration: "山峰逼近天空，行人仰面望见星辰；回看脚下，又是万丈深壑。你只觉胸口发紧，连呼吸都被高峻的山势压住。",
+                      poemLine: "扪参历井仰胁息，以手抚膺坐长叹",
+                      note: "把仰望星宿、按胸长叹连在一起，写出身临险境的压迫感。"),
+            SceneBeat(id: "sdn5",
+                      narration: "最后，你听见诗人一再发问：朋友啊，为什么还要西行？险山、猛兽、剑阁关隘，都像在提醒人世也有难测的危险。",
+                      poemLine: "所守或匪亲，化为狼与豺",
+                      note: "由自然之险转向人事之险，既写山路难行，也含对时局与旅途的忧惧。")
+        ],
+        theme: "以神话、夸张、想象和反复咏叹写蜀道奇险，气象纵横奔放；山水之险背后，也隐含对人事艰危的警醒。",
+        examHooks: ["「蜀道之难，难于上青天」反复咏叹高频", "神话传说 + 夸张想象写景", "自然之险转入人事之险的主旨理解"])
+
+    // 屈原《离骚》（节选）
+    static let liSao = SceneStory(
+        id: "sc_lisao", title: "离骚", author: "屈原", dynasty: "战国·楚",
+        mood: "楚国朝堂外 · 一位忠臣的长叹",
+        beats: [
+            SceneBeat(id: "ls1",
+                      narration: "你站在楚国风雨飘摇的时刻。理想被误解，忠诚被排挤，诗人长长叹息，眼泪沾湿衣襟，因为他真正痛惜的是百姓的艰难。",
+                      poemLine: "长太息以掩涕兮，哀民生之多艰",
+                      note: "由个人遭遇升到民生忧患，奠定忧国忧民的情感高度。"),
+            SceneBeat(id: "ls2",
+                      narration: "他知道自己佩戴芳草、追求美政，却被世俗诋毁；可即使被排斥，也不愿放弃心中认定的善与美。",
+                      poemLine: "亦余心之所善兮，虽九死其犹未悔",
+                      note: "名句写理想坚守：为心中所善，虽死不悔。"),
+            SceneBeat(id: "ls3",
+                      narration: "风声里，他把兰芷、椒桂一一佩在身上。那些香草并不只是装饰，而像是人格清洁、政治理想与高洁品性的象征。",
+                      poemLine: "既替余以蕙纕兮，又申之以揽茝",
+                      note: "香草美人传统：以芳香草木象征高洁人格与美好理想。"),
+            SceneBeat(id: "ls4",
+                      narration: "即便道路漫长而遥远，他仍要向前寻求。不是因为前路容易，而是因为理想一旦立下，就不该随世俗沉浮。",
+                      poemLine: "路漫漫其修远兮，吾将上下而求索",
+                      note: "把人生追求写成漫长道路，既是诗人自誓，也是后世常用的精神格言。"),
+            SceneBeat(id: "ls5",
+                      narration: "当浊世无法容纳他的清醒，他宁可保持孤独，也不与污浊同流。你看到的不是单纯哀怨，而是人格尊严的坚守。",
+                      poemLine: "宁溘死以流亡兮，余不忍为此态也",
+                      note: "以极端誓言表达不妥协，呈现屈原式的执着与悲壮。")
+        ],
+        theme: "在被排斥与被误解中坚守美政理想，以香草美人象征高洁人格，表现屈原忧国忧民、九死不悔的精神。",
+        examHooks: ["「亦余心之所善兮，虽九死其犹未悔」默写高频", "香草美人象征手法", "个人遭遇与家国理想交织"])
+
+    // 《诗经·关雎》
+    static let guanJu = SceneStory(
+        id: "sc_guanju", title: "关雎", author: "诗经", dynasty: "先秦",
+        mood: "河洲清晨 · 一首温柔克制的爱情歌",
+        beats: [
+            SceneBeat(id: "gj1",
+                      narration: "清晨的河洲上，雎鸠鸟一唱一和。诗歌没有直接说爱情，而是先让你听见自然界和谐的声音。",
+                      poemLine: "关关雎鸠，在河之洲",
+                      note: "以鸟鸣起兴，由自然和鸣引出男女相悦。"),
+            SceneBeat(id: "gj2",
+                      narration: "水边的女子温婉美好，君子心中生出追求之意。情感真切，却始终保持礼与美的分寸。",
+                      poemLine: "窈窕淑女，君子好逑",
+                      note: "全诗核心句，写理想伴侣与君子追求，情感健康端正。"),
+            SceneBeat(id: "gj3",
+                      narration: "他白天黑夜都在想念，辗转难眠。思念被写得很深，却没有越界的急迫，只有反复回环的心声。",
+                      poemLine: "悠哉悠哉，辗转反侧",
+                      note: "叠词和动作细节写相思，含蓄而真挚。"),
+            SceneBeat(id: "gj4",
+                      narration: "画面转到采摘荇菜：或向左，或向右，手势反复。诗歌也随之反复吟唱，让追求的过程有了音乐般的节奏。",
+                      poemLine: "参差荇菜，左右流之",
+                      note: "重章叠句是《诗经》常见结构，增强节奏，也推动情感层层展开。"),
+            SceneBeat(id: "gj5",
+                      narration: "最后，琴瑟钟鼓响起。追求不是占有，而是以礼乐成全一段和美关系。",
+                      poemLine: "琴瑟友之，钟鼓乐之",
+                      note: "以礼乐收束爱情，体现温柔敦厚、和谐美满的审美理想。")
+        ],
+        theme: "以兴起笔，用重章叠句写君子对淑女的思慕与追求，情感真挚而克制，体现《诗经》温柔敦厚的风格。",
+        examHooks: ["「关关雎鸠，在河之洲」默写高频", "兴的手法：由雎鸠和鸣引出爱情", "重章叠句与温柔敦厚风格"])
+
+    // 苏轼《赤壁赋》
+    static let chiBiFu = SceneStory(
+        id: "sc_chibifu", title: "赤壁赋", author: "苏轼", dynasty: "宋",
+        mood: "秋夜赤壁 · 一叶扁舟上的主客问答",
+        beats: [
+            SceneBeat(id: "cbf1",
+                      narration: "七月既望，你与友人泛舟赤壁之下。清风缓缓吹来，江面水波不兴，天地像一幅安静展开的长卷。",
+                      poemLine: "清风徐来，水波不兴",
+                      note: "开篇以清风、水波写静美夜景，为后文乐与悲的转换铺底。"),
+            SceneBeat(id: "cbf2",
+                      narration: "举杯相劝，朗诵明月诗章。月亮从东山升起，在斗宿、牛宿之间徘徊，江天辽阔得让人忘了身在何处。",
+                      poemLine: "月出于东山之上，徘徊于斗牛之间",
+                      note: "月是贯穿全文的重要意象，连接自然美景与人生哲思。"),
+            SceneBeat(id: "cbf3",
+                      narration: "箫声忽然响起，悲凉悠长。客人想起曹操横槊赋诗，也想到英雄终归消逝，不由感叹人生短促、个人渺小。",
+                      poemLine: "寄蜉蝣于天地，渺沧海之一粟",
+                      note: "客之悲：以蜉蝣、沧海一粟写生命短暂与宇宙无穷的对照。"),
+            SceneBeat(id: "cbf4",
+                      narration: "苏子却指着江水与明月开解：逝去的像流水，却并未真正穷尽；圆缺变化的是月亮，却也终究没有增减。",
+                      poemLine: "逝者如斯，而未尝往也；盈虚者如彼，而卒莫消长也",
+                      note: "以水月说理，从变化与不变两面化解人生之悲。"),
+            SceneBeat(id: "cbf5",
+                      narration: "想通之后，主客重新欢饮。江上的清风、山间的明月，本不属于谁，却又人人可以享用。夜深了，你们枕藉舟中，不知东方已白。",
+                      poemLine: "相与枕藉乎舟中，不知东方之既白",
+                      note: "由悲转达，以自然之无尽承接人生之有限，体现苏轼旷达。")
+        ],
+        theme: "通过主客问答，从人生短暂的悲感转入变与不变的哲思，最终在清风明月中获得旷达超脱。",
+        examHooks: ["水月意象与「变 / 不变」哲理高频", "主客问答结构：客悲苏达", "「寄蜉蝣于天地，渺沧海之一粟」默写与赏析常考"])
 }

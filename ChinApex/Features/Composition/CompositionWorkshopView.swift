@@ -3,6 +3,9 @@ import SwiftUI
 // MARK: - 作文工坊（审题 → 立意 → 范文 → 升格量表，全离线）
 
 struct CompositionWorkshopView: View {
+    @ObservedObject private var purchase = PurchaseManager.shared
+    @State private var showPaywall = false
+
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
@@ -10,44 +13,77 @@ struct CompositionWorkshopView: View {
                     .font(.subheadline).foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
+                NavigationLink { CompositionAssemblyView() } label: {
+                    workshopEntryCard(
+                        icon: "rectangle.3.group.bubble.left.fill",
+                        color: .apexStarBlue,
+                        title: "考场组装法 · 从零件到成文",
+                        desc: "\(CompositionAssemblyData.all.count) 套作文实战模板，把审题、素材、骨架、语言串成完整文章",
+                        locked: false
+                    )
+                }
+                .buttonStyle(.plain)
+
                 // 升格训练入口（拆零件练：别练整篇，练可练的点）
-                NavigationLink { UpgradeTrainingView() } label: {
-                    HStack(spacing: Spacing.md) {
-                        Image(systemName: "arrow.up.forward.square.fill")
-                            .font(.title2).foregroundColor(.apexLava)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("升格训练 · 拆零件练").font(AppFont.cardTitle)
-                            Text("审题/开头/分论点/论据/结尾/语言，共 \(CompositionUpgradeData.all.count) 张前后对照卡")
-                                .font(.caption).foregroundColor(.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                if purchase.isCompositionWorkshopPremiumLocked() {
+                    Button { showPaywall = true } label: {
+                        workshopEntryCard(
+                            icon: "arrow.up.forward.square.fill",
+                            color: .apexLava,
+                            title: "升格训练 · 拆零件练",
+                            desc: "审题/开头/分论点/论据/结尾/语言，共 \(CompositionUpgradeData.all.count) 张前后对照卡",
+                            locked: true
+                        )
                     }
-                    .cardSurface(padding: Spacing.lg)
-                    .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(Color.apexLava.opacity(0.4), lineWidth: 1))
-                }.buttonStyle(.plain)
+                    .buttonStyle(.plain)
+                } else {
+                    NavigationLink { UpgradeTrainingView() } label: {
+                        workshopEntryCard(
+                            icon: "arrow.up.forward.square.fill",
+                            color: .apexLava,
+                            title: "升格训练 · 拆零件练",
+                            desc: "审题/开头/分论点/论据/结尾/语言，共 \(CompositionUpgradeData.all.count) 张前后对照卡",
+                            locked: false
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
 
                 // 精选素材 + 范文骨架入口
-                NavigationLink { EssayMaterialView() } label: {
-                    HStack(spacing: Spacing.md) {
-                        Image(systemName: "tray.full.fill")
-                            .font(.title2).foregroundColor(.apexEmerald)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("精选素材 · 范文骨架").font(AppFont.cardTitle)
-                            Text("\(EssayMaterialData.figures.count) 个人物×多侧面贴标签用 + 判断句骨架")
-                                .font(.caption).foregroundColor(.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                if purchase.isCompositionWorkshopPremiumLocked() {
+                    Button { showPaywall = true } label: {
+                        workshopEntryCard(
+                            icon: "tray.full.fill",
+                            color: .apexEmerald,
+                            title: "精选素材 · 范文骨架",
+                            desc: "\(EssayMaterialData.figures.count) 个人物×多侧面贴标签用 + 判断句骨架",
+                            locked: true
+                        )
                     }
-                    .cardSurface(padding: Spacing.lg)
-                    .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(Color.apexEmerald.opacity(0.4), lineWidth: 1))
-                }.buttonStyle(.plain)
+                    .buttonStyle(.plain)
+                } else {
+                    NavigationLink { EssayMaterialView() } label: {
+                        workshopEntryCard(
+                            icon: "tray.full.fill",
+                            color: .apexEmerald,
+                            title: "精选素材 · 范文骨架",
+                            desc: "\(EssayMaterialData.figures.count) 个人物×多侧面贴标签用 + 判断句骨架",
+                            locked: false
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
 
                 SectionHeader(title: "审题立意 · 范文 · 量表", systemImage: "doc.text", accent: .stageSenior)
-                ForEach(CompositionData.all) { p in
-                    NavigationLink { CompositionDetailView(prompt: p) } label: { promptCard(p) }
-                        .buttonStyle(.plain)
+                ForEach(Array(CompositionData.all.enumerated()), id: \.element.id) { index, p in
+                    let locked = purchase.isCompositionPromptPremiumLocked(index: index)
+                    if locked {
+                        Button { showPaywall = true } label: { promptCard(p, locked: true) }
+                            .buttonStyle(.plain)
+                    } else {
+                        NavigationLink { CompositionDetailView(prompt: p) } label: { promptCard(p, locked: false) }
+                            .buttonStyle(.plain)
+                    }
                 }
             }
             .padding(Spacing.xl)
@@ -56,21 +92,173 @@ struct CompositionWorkshopView: View {
         .background(Color.apexBackground.ignoresSafeArea())
         .navigationTitle("作文工坊")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showPaywall) { PaywallView() }
     }
 
-    private func promptCard(_ p: CompositionPrompt) -> some View {
+    private func workshopEntryCard(icon: String, color: Color, title: String, desc: String, locked: Bool) -> some View {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: locked ? "lock.fill" : icon)
+                .font(.title2).foregroundColor(locked ? .apexGold : color)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: Spacing.xs) {
+                    Text(title).font(AppFont.cardTitle)
+                    if locked { TagChip(text: "完整版", color: .apexGold) }
+                }
+                Text(desc)
+                    .font(.caption).foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Image(systemName: locked ? "crown.fill" : "chevron.right")
+                .font(.caption).foregroundColor(locked ? .apexGold : .secondary)
+        }
+        .cardSurface(padding: Spacing.lg)
+        .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(color.opacity(0.4), lineWidth: 1))
+        .opacity(locked ? 0.92 : 1)
+    }
+
+    private func promptCard(_ p: CompositionPrompt, locked: Bool) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            TagChip(text: p.type, color: .stageSenior)
+            HStack(spacing: Spacing.xs) {
+                TagChip(text: p.type, color: .stageSenior)
+                if locked { TagChip(text: "完整版", color: .apexGold) }
+            }
             Text(p.material).font(.subheadline).foregroundColor(.primary).lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
                 Text("审题立意 · 范文 · 升格量表").font(.caption).foregroundColor(.secondary)
-                Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
+                Image(systemName: locked ? "crown.fill" : "chevron.right")
+                    .font(.caption).foregroundColor(locked ? .apexGold : .secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+        .opacity(locked ? 0.92 : 1)
+    }
+}
+
+// MARK: - 作文考场组装法
+
+struct CompositionAssemblyView: View {
+    @State private var selectedID = CompositionAssemblyData.all.first?.id ?? ""
+
+    private var selectedCard: CompositionAssemblyCard {
+        CompositionAssemblyData.all.first { $0.id == selectedID } ?? CompositionAssemblyData.all[0]
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+                Text("作文不是只背素材，而是把审题、分论点、素材、分析和升格句组装成一篇能踩分的文章。")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: Spacing.sm) {
+                        ForEach(CompositionAssemblyData.all) { card in
+                            let on = card.id == selectedID
+                            Button { selectedID = card.id } label: {
+                                Text(card.title)
+                                    .font(.subheadline.weight(on ? .bold : .regular))
+                                    .foregroundColor(on ? .white : .primary)
+                                    .lineLimit(1)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 9)
+                                    .background(on ? Color.apexLava : Color.apexCardSurface)
+                                    .clipShape(RoundedRectangle(cornerRadius: Radius.chip))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+
+                assemblyCard(selectedCard)
+            }
+            .padding(Spacing.xl)
+            .readableWidth()
+        }
+        .background(Color.apexBackground.ignoresSafeArea())
+        .navigationTitle("考场组装法")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func assemblyCard(_ card: CompositionAssemblyCard) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            SectionHeader(title: card.title, systemImage: "rectangle.3.group.bubble.left.fill", accent: .apexStarBlue)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Label("何时用", systemImage: "scope")
+                    .font(.caption.bold())
+                    .foregroundColor(.apexStarBlue)
+                Text(card.examSignal)
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Label("考场步骤", systemImage: "list.number")
+                    .font(.caption.bold())
+                    .foregroundColor(.apexLava)
+                ForEach(Array(card.steps.enumerated()), id: \.offset) { idx, step in
+                    HStack(alignment: .top, spacing: Spacing.sm) {
+                        Text("\(idx + 1)")
+                            .font(AppFont.chip)
+                            .foregroundColor(.white)
+                            .frame(width: 22, height: 22)
+                            .background(Color.apexLava)
+                            .clipShape(Circle())
+                        Text(step)
+                            .font(.subheadline)
+                            .foregroundColor(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+
+            block("可套句式", icon: "quote.opening", color: .apexEmerald) {
+                ForEach(Array(card.sentenceFrames.enumerated()), id: \.offset) { _, frame in
+                    Text("“\(frame)”")
+                        .font(.subheadline)
+                        .foregroundColor(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            block("扣分坑", icon: "exclamationmark.triangle", color: .apexDanger) {
+                ForEach(Array(card.commonPitfalls.enumerated()), id: \.offset) { _, pitfall in
+                    Label(pitfall, systemImage: "xmark.octagon")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            block("快速示范", icon: "wand.and.stars", color: .apexGold) {
+                Text(card.quickExample)
+                    .font(.subheadline)
+                    .foregroundColor(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+    }
+
+    private func block<Content: View>(_ title: String, icon: String, color: Color, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Label(title, systemImage: icon)
+                .font(.caption.bold())
+                .foregroundColor(color)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.md)
+        .background(color.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
     }
 }
 

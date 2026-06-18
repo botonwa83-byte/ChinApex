@@ -138,6 +138,38 @@ enum RhetoricData {
                 sentence: "楼高了，路宽了，人们脸上的笑容也比从前更舒展了。",
                 effect: "排比铺陈，从物到人，层层写出家乡的崭新面貌。"),
         ]),
+        RhetoricCard(id: "rh_hope", plain: "希望很重要", spells: [
+            RhetoricSpell(id: "hope_a", device: "象征",
+                sentence: "希望是黑夜尽头那一点不肯熄灭的灯火。",
+                effect: "以灯火象征希望，把抽象信念具象化，突出其指引与支撑作用。"),
+            RhetoricSpell(id: "hope_b", device: "比喻",
+                sentence: "希望像埋在冻土里的种子，只等春风一来便破土而出。",
+                effect: "以种子喻希望，写出潜藏的生命力和未来感。"),
+        ]),
+        RhetoricCard(id: "rh_lonely", plain: "他很孤独", spells: [
+            RhetoricSpell(id: "lonely_a", device: "反衬",
+                sentence: "街上人声鼎沸，他却像站在一座无人岛上。",
+                effect: "以外界热闹反衬内心孤独，落差越大，孤独感越强。"),
+            RhetoricSpell(id: "lonely_b", device: "比喻",
+                sentence: "孤独像一层薄霜，悄悄落满他的肩头。",
+                effect: "用霜的寒意和覆盖感写孤独，含蓄而可感。"),
+        ]),
+        RhetoricCard(id: "rh_learning", plain: "学习需要坚持", spells: [
+            RhetoricSpell(id: "learning_a", device: "层递",
+                sentence: "今天多记一个词，明天多读一页书，久而久之，脚下便多出一条路。",
+                effect: "由小到大层层推进，写出积累成势的过程。"),
+            RhetoricSpell(id: "learning_b", device: "设问",
+                sentence: "坚持为什么可贵？因为它把普通的一天，连成了抵达远方的阶梯。",
+                effect: "自问自答，引出观点，并用阶梯意象强调持续积累。"),
+        ]),
+        RhetoricCard(id: "rh_lazy", plain: "他做事很敷衍", spells: [
+            RhetoricSpell(id: "lazy_a", device: "反语",
+                sentence: "他这份作业真是「用心」：错别字排着队，标点也各走各的路。",
+                effect: "表面称赞，实际批评，语气含蓄而有讽刺力。"),
+            RhetoricSpell(id: "lazy_b", device: "拟人",
+                sentence: "他的答案像赶时间的旅客，匆匆露个面就逃下了纸页。",
+                effect: "把答案写成逃走的旅客，生动表现内容空疏、态度敷衍。"),
+        ]),
     ]
 
     /// 全部出现过的修辞手法（供「猜修辞」给出候选）。

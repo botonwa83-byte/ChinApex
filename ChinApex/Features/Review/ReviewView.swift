@@ -58,7 +58,14 @@ struct DiagnosisView: View {
                         if !weakKnowledge.isEmpty {
                             VStack(alignment: .leading, spacing: Spacing.sm) {
                                 SectionHeader(title: "薄弱知识点", systemImage: "scope", accent: .apexLava)
-                                ForEach(weakKnowledge) { k in knowledgeRow(k) }
+                                ForEach(weakKnowledge) { k in
+                                    NavigationLink {
+                                        ProblemSessionView(problems: practiceProblems(for: k.tag), title: k.tag)
+                                    } label: {
+                                        knowledgeRow(k)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
                             .cardSurface(padding: Spacing.lg)
                         }
@@ -79,15 +86,23 @@ struct DiagnosisView: View {
         HStack(spacing: Spacing.sm) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(k.tag).font(.subheadline.weight(.semibold))
-                Text("已练 \(k.attempted) 次 · 答对 \(k.correct)")
+                Text("已练 \(k.attempted) 次 · 答对 \(k.correct) · 点此专项重练")
                     .font(.caption2).foregroundColor(.secondary)
             }
             Spacer()
             Text("\(Int(k.accuracy * 100))%")
                 .font(.caption.bold().monospacedDigit())
                 .foregroundColor(k.accuracy >= 0.6 ? .apexEmerald : .apexDanger)
+            Image(systemName: "chevron.right")
+                .font(.caption2)
+                .foregroundColor(.secondary)
         }
         .padding(.vertical, 4)
+    }
+
+    private func practiceProblems(for tag: String) -> [ChineseProblem] {
+        let matched = ProblemBank.all.filter { $0.resolvedKnowledgeTags.contains(tag) }
+        return matched.isEmpty ? ProblemBank.all : matched
     }
 
     private func diagRow(_ d: ProgressManager.NodeDiagnosis) -> some View {

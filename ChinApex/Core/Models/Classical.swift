@@ -34,3 +34,13 @@ struct ClassicalSentence: Codable, Identifiable {
     let translation: String  // 整句翻译
     let examPoint: String    // 翻译采分点（句式 / 活用 / 通假 / 重点词）
 }
+
+/// 文言文化常识卡：官职、科举、礼制、年龄称谓等高频背景知识。
+struct ClassicalCultureCard: Codable, Identifiable {
+    let id: String
+    let title: String
+    let category: String
+    let summary: String
+    let examples: [String]
+    let examNote: String
+}

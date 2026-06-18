@@ -122,13 +122,22 @@ struct MoreView: View {
                     Section {
                         Button { showPaywall = true } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: "crown.fill").font(.title3).foregroundColor(.apexGold)
+                                Image(systemName: "crown.fill")
+                                    .font(.title3)
+                                    .foregroundColor(.apexGold)
+                                    .frame(width: 34, height: 34)
+                                    .background(Color.apexGold.opacity(0.12))
+                                    .clipShape(RoundedRectangle(cornerRadius: Radius.inner))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("解锁完整版").font(.headline).foregroundColor(.primary)
-                                    Text("登科之路全 \(MainLineData.nodes.count) 关 + 采分殿堂，一次买断")
+                                    Text("全 \(MainLineData.nodes.count) 关 · 采分 · 阅读 · 作文 · 文言诗歌，一次买断")
                                         .font(.caption).foregroundColor(.secondary)
+                                        .lineLimit(2)
                                 }
                                 Spacer()
+                                Text(purchase.product?.displayPrice ?? "¥22")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundColor(.apexLava)
                                 Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
                             }
                             .padding(.vertical, 4)

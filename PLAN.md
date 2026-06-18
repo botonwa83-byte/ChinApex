@@ -94,12 +94,18 @@
 ## 七、内购划线（免费下载 + 一次买断，¥22 · 非消耗 · `com.chinapex.app.full_unlock`）
 
 - **永久免费**（低门槛入口 + 习惯钩子）：
-  - 主线初中段 + 高中前 2 关；
-  - 字音字形 / 成语基础；
+  - 登科之路前 `freeNodeCount`(=4) 关；
+  - 采分殿堂前 `freeCaseCount`(=2) 道透视战例；
+  - 诗境穿越前 `freeSceneCount`(=4) 篇；
+  - 文言对译前 `freeClassicalSentenceCount`(=6) 句；
+  - 完整阅读题组前 `freeReadingSetCount`(=6) 篇；
+  - 作文精讲前 `freeCompositionPromptCount`(=6) 道；
+  - 字音字形 / 成语基础、原文定位单点训练；
   - **64 篇默写全部免费**（背诵是高黏性钩子，必须开放）；
-  - 采分殿堂前 `freeCaseCount`(=6) 道战例；术语库基础条目。
-- **付费解锁**：采分殿堂全部战例、高中核心关卡全量题、作文工坊范文/升格、文言进阶专项、错题本采分点诊断。
-- 落代码：`module.isFree` + `freeCaseCount` / `freeTemplateCount` 等常量 + `testFreeTierPolicy` 单测守门；免费档放数组前部，扩内容不打乱前 N 个。
+  - 术语模板库、错题本、智能复习继续免费。
+- **付费解锁**：登科之路 5-15 关、采分殿堂全部战例、完整阅读题组、作文升格训练/精选素材/后续作文精讲、文言对译进阶、诗境穿越后续篇目与内容更新。
+- **对齐 ChemApex 的落地方式**：`PurchaseManager` 统一维护免费档常量与 `isXPremiumLocked(index:)` 判定；列表页展示全部内容规模，前 N 个直接进入，其余显示锁态并弹出 `PaywallView`；`testFreeTierPolicy` 守门，扩内容不打乱数组前部免费档。
+- **App Store Connect 待办**：创建非消耗型内购 `com.chinapex.app.full_unlock`，价格档 ¥22；保持 `.storekit` 本地配置与 ASC 产品 ID 一致；上线前补齐隐私政策/服务条款入口和恢复购买走查。
 
 ## 八、分期路线
 
@@ -155,4 +161,23 @@
   - 意象宇宙 22→**28**(+鹧鸪/蝉/舟/砧/关/烛，各 3-4 句准确名句；星图截图验证 28 星)；
   - 文言实词 24→**36**(+安/复/固/过/患/疾/及/假/就/堪/克/怜)，文言字总计 **18 虚词 + 36 实词 = 54**。
   - 22 单测全过(testImageryIntegrity / testClassicalIntegrity 自动覆盖)，构建绿。
-- ⏳ 可选扩充:文言实词继续扩至 120;成语接龙加更多链;诗境穿越续做更多名篇;炼字/修辞再扩。
+- ✅ **再充实 III（知识点继续加密）**：
+  - 文言实词扩至 **80**（新增使/是/适/书/孰/属/数/率/说/私/素/汤/涕/徒/微/悉/相/谢/行/修等高频词，覆盖通假、古今异义、词类活用、读音兼义与官职/句式相关义项）；
+  - 文言对译解谜 **6→10 句**（新增《劝学》《六国论》《廉颇蔺相如列传》《赤壁赋》句，覆盖定语后置、被动句、宾语前置、名词作状语）；
+  - 成语接龙 **6→11 链 / 76 成语**（新增胸有成竹、厚积薄发、见贤思齐、开卷有益、海纳百川 5 条长链，释义完整，接龙合法）。
+  - `xcodebuild test -project ChinApex.xcodeproj -scheme ChinApex -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath /private/tmp/ChinApexDerived`：**46 tests passed**。
+- ✅ **再充实 IV（文言/炼字/修辞继续补强）**：
+  - 文言实词 **80→100**（新增要/宜/遗/易/阴/右/再/造/知/致/质/治/诸/族/卒/坐/走/左/少/善，补足邀请、赠送、兼词、贬谪、通假、古今异义等高频义项）；
+  - 炼字工坊 **20→26**（新增「细/碧/上/飞/绿/萧萧」6 道，覆盖动词炼字、色彩对照、声情通感、情景关系）；
+  - 修辞实验室 **16→20 卡**（新增象征/反衬/层递/反语等表达效果训练，对接阅读赏析与作文语言升格）。
+  - `xcodebuild test -project ChinApex.xcodeproj -scheme ChinApex -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath /private/tmp/ChinApexDerived`：**46 tests passed**。
+- ✅ **再充实 V（文言 120 实词阶段目标达成）**：
+  - 文言实词 **100→120**（新增哀/备/策/方/发/伐/奉/会/惠/极/计/加/临/名/内/奇/强/亲/劝/闻，补齐怜悯、完备/防备、名动/使动、通假、零数读音、古今异义等翻译高频义项）；
+  - 文言对译解谜 **10→14 句**（新增《出师表》《邹忌讽齐王纳谏》《曹刿论战》《桃花源记》句，覆盖形容词作动词、定语后置、名词作状语、使动、古今异义）。
+  - `xcodebuild test -project ChinApex.xcodeproj -scheme ChinApex -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath /private/tmp/ChinApexDerived`：**46 tests passed**。
+- ✅ **全 App 复盘 + 内购划线落地（对齐 ChemApex）**：
+  - 复盘后确认主线题库、阅读、作文、文言、默写已达当前守门线；体感薄弱点集中在诗境穿越篇目数与专项入口付费层级。
+  - 诗境穿越 **8→12 篇**，新增《蜀道难》《离骚》《关雎》《赤壁赋》，每篇含情境旁白、原句、赏析与考点钩子。
+  - StoreKit 免费/付费边界扩展到诗境、文言对译、完整阅读题组、作文工坊；付费墙文案同步展示完整解锁范围。
+  - `xcodebuild test -project ChinApex.xcodeproj -scheme ChinApex -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath /private/tmp/ChinApexDerived`：**46 tests passed**。
+- ⏳ 可选扩充:诗境穿越续做更多名篇;炼字/修辞可继续扩;成语链可继续增加主题链;文言实词后续可从 120 向文化常识/特殊句式卡拓展;上线前补 ASC 内购与法律链接走查。
