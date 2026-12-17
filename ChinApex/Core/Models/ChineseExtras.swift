@@ -47,6 +47,8 @@ struct LoreStory: Codable, Identifiable {
     let id: String
     let title: String
     let body: String
+    var themes: [String] = []
+    var examUse: String = ""
     let examHook: String        // 钩回名篇默写/阅读考点
 }
 

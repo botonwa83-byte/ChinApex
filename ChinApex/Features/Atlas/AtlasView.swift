@@ -2,50 +2,53 @@ import SwiftUI
 
 // MARK: - 图鉴：默写星图 + 术语模板剧本库
 
+private struct AtlasEntry: Identifiable {
+    let id: String
+    let icon: String
+    let color: Color
+    let title: String
+    let desc: String
+    let destination: AnyView
+}
+
 struct AtlasView: View {
+    private var entries: [AtlasEntry] {
+        [
+            AtlasEntry(id: "imagery", icon: "moon.stars.fill", color: .apexMystery,
+                       title: "意象宇宙", desc: "\(ImageryData.all.count) 颗意象之星 · 一个字串起千年情思",
+                       destination: AnyView(ImageryUniverseView())),
+            AtlasEntry(id: "wordpolish", icon: "wand.and.stars", color: .apexLava,
+                       title: "炼字工坊", desc: "\(WordPolishData.all.count) 道一字之师 · 选出最妙的字,看大师推敲",
+                       destination: AnyView(WordPolishView())),
+            AtlasEntry(id: "feihua", icon: "die.face.5.fill", color: .apexMystery,
+                       title: "飞花令", desc: "\(FeihuaData.topics.count) 个令字 · 与古人 AI 棋手轮流对句,背诵变对战",
+                       destination: AnyView(FeihuaView())),
+            AtlasEntry(id: "couplet", icon: "rectangle.split.2x1.fill", color: .apexLava,
+                       title: "对对子", desc: "\(CoupletData.all.count) 副对联 · 给上联,对出最工整的下联",
+                       destination: AnyView(CoupletView())),
+            AtlasEntry(id: "idiom", icon: "link.circle.fill", color: .apexStarBlue,
+                       title: "成语接龙", desc: "\(IdiomData.allIdioms.count) 个成语 · 尾字接首字,接得越长越好",
+                       destination: AnyView(IdiomChainListView())),
+            AtlasEntry(id: "rhetoric", icon: "wand.and.rays", color: .apexEmerald,
+                       title: "修辞魔法实验室", desc: "\(RhetoricData.cards.count) 张魔法卡 · 同一句话,看不同修辞如何变美",
+                       destination: AnyView(RhetoricLabView())),
+            AtlasEntry(id: "dictation", icon: "sparkles", color: .apexGold,
+                       title: "默写星图", desc: "\(DictationData.all.count) 篇情境默写 · 背熟点亮，易错字高亮",
+                       destination: AnyView(DictationStarView())),
+            AtlasEntry(id: "term", icon: "text.book.closed", color: .apexStarBlue,
+                       title: "术语模板剧本库", desc: "\(TermLibraryData.all.count) 套答题模板 · 语文的「公式」",
+                       destination: AnyView(TermLibraryView()))
+        ]
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: Spacing.lg) {
-                    NavigationLink { ImageryUniverseView() } label: {
-                        atlasCard("moon.stars.fill", .apexMystery, "意象宇宙",
-                                  "\(ImageryData.all.count) 颗意象之星 · 一个字串起千年情思")
-                    }.buttonStyle(.plain)
-
-                    NavigationLink { WordPolishView() } label: {
-                        atlasCard("wand.and.stars", .apexLava, "炼字工坊",
-                                  "\(WordPolishData.all.count) 道一字之师 · 选出最妙的字,看大师推敲")
-                    }.buttonStyle(.plain)
-
-                    NavigationLink { FeihuaView() } label: {
-                        atlasCard("die.face.5.fill", .apexMystery, "飞花令",
-                                  "\(FeihuaData.topics.count) 个令字 · 与古人 AI 棋手轮流对句,背诵变对战")
-                    }.buttonStyle(.plain)
-
-                    NavigationLink { CoupletView() } label: {
-                        atlasCard("rectangle.split.2x1.fill", .apexLava, "对对子",
-                                  "\(CoupletData.all.count) 副对联 · 给上联,对出最工整的下联")
-                    }.buttonStyle(.plain)
-
-                    NavigationLink { IdiomChainListView() } label: {
-                        atlasCard("link.circle.fill", .apexStarBlue, "成语接龙",
-                                  "\(IdiomData.allIdioms.count) 个成语 · 尾字接首字,接得越长越好")
-                    }.buttonStyle(.plain)
-
-                    NavigationLink { RhetoricLabView() } label: {
-                        atlasCard("wand.and.rays", .apexEmerald, "修辞魔法实验室",
-                                  "\(RhetoricData.cards.count) 张魔法卡 · 同一句话,看不同修辞如何变美")
-                    }.buttonStyle(.plain)
-
-                    NavigationLink { DictationStarView() } label: {
-                        atlasCard("sparkles", .apexGold, "默写星图",
-                                  "\(DictationData.all.count) 篇情境默写 · 背熟点亮，易错字高亮")
-                    }.buttonStyle(.plain)
-
-                    NavigationLink { TermLibraryView() } label: {
-                        atlasCard("text.book.closed", .apexStarBlue, "术语模板剧本库",
-                                  "\(TermLibraryData.all.count) 套答题模板 · 语文的「公式」")
-                    }.buttonStyle(.plain)
+                AdaptiveCardGrid(data: entries, narrowColumns: 1, wideColumns: 2) { entry in
+                    NavigationLink { entry.destination } label: {
+                        atlasCard(entry.icon, entry.color, entry.title, entry.desc)
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding(Spacing.xl)
                 .readableWidth()

@@ -26,7 +26,7 @@ enum ProblemBank {
     static let all: [ChineseProblem] = junior + charSound + charShape + idiomUse
         + readingInfo + infoReadingExtra + literary + literaryExtra
         + classical + classicalExtra + poetry + poetryExtra + dictation
-        + language + languageExtra + composition + comprehensiveExtra
+        + language + languageExtra + composition + comprehensiveExtra + hard
 
     // MARK: 初中 · 字音字形成语
     static let junior: [ChineseProblem] = [

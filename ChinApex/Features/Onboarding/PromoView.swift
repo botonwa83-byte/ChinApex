@@ -146,7 +146,7 @@ struct PromoView: View {
                     .padding(.horizontal, 24)
 
                     VStack(spacing: 4) {
-                        Text("ChinApex · 语文登顶  v1.0.0")
+                        Text("ChinApex · 语文登顶  v1.1.0")
                             .font(.system(size: 12))
                             .foregroundColor(.white.opacity(0.50))
                         Text("© 2026 Top King. All rights reserved.")

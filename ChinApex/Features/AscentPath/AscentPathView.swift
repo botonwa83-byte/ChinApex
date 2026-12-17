@@ -19,7 +19,7 @@ struct AscentPathView: View {
                     dailyPlanCard
                     compositionFocusSection
                     quickAccessSection
-                    ForEach(nodes) { node in
+                    AdaptiveCardGrid(data: nodes, narrowColumns: 1, wideColumns: 2) { node in
                         nodeLink(node)
                     }
                 }

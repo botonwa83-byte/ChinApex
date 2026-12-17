@@ -1,6 +1,6 @@
 # ChinApex 上线准备包
 
-生成于 2026-06-18，对应版本 1.0.0(1)，Bundle ID `com.chinapex.app`。
+生成于 2026-06-18，对应版本 1.1.0(2)，Bundle ID `com.chinapex.app`。
 
 ## 文件导览
 
@@ -26,7 +26,7 @@
 - App 图标为 1024 x 1024，`hasAlpha: no`
 - StoreKit 2 购买、恢复购买、启动核验代码已实现
 - IAP 入口已放到首页和更多页，购买后按 `isUnlocked` 隐藏
-- 版本号：1.0.0(1)，最低 iOS 16.0，通用 App（iPhone + iPad）
+- 版本号：1.1.0(2)，最低 iOS 16.0，通用 App（iPhone + iPad）
 
 ## 还需上线前完成
 

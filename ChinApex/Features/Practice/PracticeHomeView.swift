@@ -9,9 +9,6 @@ struct PracticeHomeView: View {
         .infoReading, .literaryReading, .classical, .poetry, .dictation, .language, .composition
     ]
 
-    private let columns = [GridItem(.flexible(), spacing: Spacing.md),
-                           GridItem(.flexible(), spacing: Spacing.md)]
-
     private func problems(_ t: ChineseTopic) -> [ChineseProblem] {
         ProblemBank.all.filter { $0.topic == t }
     }
@@ -48,10 +45,8 @@ struct PracticeHomeView: View {
                     }
                     .buttonStyle(.plain)
 
-                    LazyVGrid(columns: columns, spacing: Spacing.md) {
-                        ForEach(topics) { t in
-                            topicCard(t)
-                        }
+                    AdaptiveCardGrid(data: topics, narrowColumns: 2, wideColumns: 3) { t in
+                        topicCard(t)
                     }
                 }
                 .padding(Spacing.xl)

@@ -280,9 +280,10 @@ final class DataIntegrityTests: XCTestCase {
     }
 
     /// 名篇默写：题型场(ProblemBank)与图鉴(DictationData)应一致覆盖 64 篇。
+    /// 压轴难题是额外的同主题拓展题，不计入星图篇目对应关系。
     func testDictationBankMatchesStar() {
-        let bank = ProblemBank.all.filter { $0.topic == .dictation }.count
-        XCTAssertEqual(bank, DictationData.all.count, "题型场默写题数应与默写星图一致")
+        let bank = ProblemBank.all.filter { $0.topic == .dictation && !$0.id.hasPrefix("hd_") }.count
+        XCTAssertEqual(bank, DictationData.all.count, "题型场基础默写题数应与默写星图一致")
         XCTAssertGreaterThanOrEqual(bank, 64, "题型场默写题应覆盖 64 篇，当前 \(bank)")
     }
 
@@ -637,6 +638,32 @@ final class DataIntegrityTests: XCTestCase {
         XCTAssertFalse(LoreData.giants.isEmpty)
         let gids = LoreData.giants.map(\.id)
         XCTAssertEqual(gids.count, Set(gids).count, "巨人 ID 不应重复")
+
+        XCTAssertGreaterThanOrEqual(LoreData.stories.count, 10,
+                                    "诗心文胆档案馆应 ≥ 10 条，当前 \(LoreData.stories.count)")
+        let sids = LoreData.stories.map(\.id)
+        XCTAssertEqual(sids.count, Set(sids).count, "诗心文胆档案 ID 不应重复")
+        for story in LoreData.stories {
+            XCTAssertFalse(story.title.isEmpty, "档案 \(story.id) 缺标题")
+            XCTAssertFalse(story.body.isEmpty, "档案 \(story.id) 缺故事正文")
+            XCTAssertGreaterThanOrEqual(story.themes.count, 2, "档案 \(story.id) 至少应有 2 个迁移主题")
+            XCTAssertFalse(story.examUse.isEmpty, "档案 \(story.id) 缺考场用法")
+            XCTAssertFalse(story.examHook.isEmpty, "档案 \(story.id) 缺考点钩子")
+        }
+    }
+
+    /// 压轴难题守门：数量达标、全部标注冲刺难度且已纳入题库。
+    func testHardProblemBank() {
+        XCTAssertEqual(ProblemBank.hard.count, 100,
+                       "压轴难题应为 100 道，当前 \(ProblemBank.hard.count)")
+        let ids = ProblemBank.hard.map(\.id)
+        XCTAssertEqual(ids.count, Set(ids).count, "压轴难题 ID 不应重复")
+        let allIds = Set(ProblemBank.all.map(\.id))
+        for p in ProblemBank.hard {
+            XCTAssertEqual(p.difficulty, .sprint, "难题 \(p.id) 应标注冲刺难度")
+            XCTAssertNotNil(p.examType, "难题 \(p.id) 缺细粒度题型")
+            XCTAssertTrue(allIds.contains(p.id), "难题 \(p.id) 未纳入题库总入口")
+        }
     }
 
     func testFreeTierPolicy() {
